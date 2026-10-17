@@ -7,9 +7,7 @@ import { schema } from "./schema"
 import { seedRBACData } from "./seed"
 import type { RBACPluginOptions, Role } from "./types"
 import { DEFAULT_WRITE_CONCURRENCY } from "./utils"
-
-const DEFAULT_PERMISSION_KEY_PATTERN = /^[a-z0-9_]+:[a-z0-9_]+$/i
-const DEFAULT_ROLE_KEY_PATTERN = /^[a-z0-9_]+$/i
+import { DEFAULT_PERMISSION_KEY_PATTERN, DEFAULT_ROLE_KEY_PATTERN } from "./validation"
 
 export const rbacPlugin = <O extends RBACPluginOptions>(options?: O | undefined) => {
   const opts = {

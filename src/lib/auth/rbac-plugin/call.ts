@@ -2,9 +2,7 @@ import type { Session } from "better-auth"
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api"
 import { UserWithRole } from "better-auth/plugins/admin"
 import type { RBACPluginOptions } from "./types"
-
-const DEFAULT_PERMISSION_KEY_PATTERN = /^[a-z0-9_]+:[a-z0-9_]+$/i
-const DEFAULT_ROLE_KEY_PATTERN = /^[a-z0-9_]+$/i
+import { DEFAULT_PERMISSION_KEY_PATTERN, DEFAULT_ROLE_KEY_PATTERN } from "./validation"
 
 /**
  * Ensures a valid session, if not will throw.

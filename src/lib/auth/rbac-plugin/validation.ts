@@ -1,6 +1,9 @@
 import { APIError } from "better-auth/api"
 import { RBAC_ERROR_CODES } from "./error-codes"
 
+export const DEFAULT_PERMISSION_KEY_PATTERN = /^[a-z0-9_-]+:[a-z0-9_-]+$/i
+export const DEFAULT_ROLE_KEY_PATTERN = /^[a-z0-9_]+$/i
+
 export interface KeyValidationOptions {
   minLength: number
   maxLength: number
