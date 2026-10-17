@@ -15,6 +15,7 @@ import {
   rbacMiddleware,
 } from "../call"
 import { RBAC_ERROR_CODES } from "../error-codes"
+import { SYSTEM_PROTECTION_MODE } from "../system-protection"
 import type {
   Permission,
   RBACPluginOptions,
@@ -1799,7 +1800,7 @@ export const rbacUpdateRole = <O extends RBACPluginOptions>(options: O) => {
       }
 
       if (existingRole.isSystem) {
-        const mode = options.systemProtectionMode ?? "strict"
+        const mode = options.systemProtectionMode ?? SYSTEM_PROTECTION_MODE
         // Only user membership (userIds) is always allowed on system roles; the
         // rest of the entity definition (name, description, key, isActive,
         // assignOnJoin) and the permission set are immutable.

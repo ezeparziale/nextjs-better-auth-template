@@ -5,6 +5,7 @@ import { RBAC_ERROR_CODES } from "./error-codes"
 import * as routes from "./routes"
 import { schema } from "./schema"
 import { seedRBACData } from "./seed"
+import { SYSTEM_PROTECTION_MODE } from "./system-protection"
 import type { RBACPluginOptions, Role } from "./types"
 import { DEFAULT_WRITE_CONCURRENCY } from "./utils"
 import { DEFAULT_PERMISSION_KEY_PATTERN, DEFAULT_ROLE_KEY_PATTERN } from "./validation"
@@ -31,6 +32,8 @@ export const rbacPlugin = <O extends RBACPluginOptions>(options?: O | undefined)
     roleKeyPattern: DEFAULT_ROLE_KEY_PATTERN,
     roleKeyErrorMessage: undefined,
     disabledEndpoints: [],
+    // System protection
+    systemProtectionMode: SYSTEM_PROTECTION_MODE,
     ...options,
   }
 

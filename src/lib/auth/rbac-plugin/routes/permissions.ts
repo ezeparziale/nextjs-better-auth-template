@@ -15,6 +15,7 @@ import {
   rbacMiddleware,
 } from "../call"
 import { RBAC_ERROR_CODES } from "../error-codes"
+import { SYSTEM_PROTECTION_MODE } from "../system-protection"
 import type {
   Permission,
   PermissionCreateInput,
@@ -1659,7 +1660,7 @@ export const rbacUpdatePermission = <O extends RBACPluginOptions>(options: O) =>
       }
 
       if (existingPermission.isSystem) {
-        const mode = options.systemProtectionMode ?? "strict"
+        const mode = options.systemProtectionMode ?? SYSTEM_PROTECTION_MODE
         if (mode === "strict") {
           throw APIError.from(
             "BAD_REQUEST",
