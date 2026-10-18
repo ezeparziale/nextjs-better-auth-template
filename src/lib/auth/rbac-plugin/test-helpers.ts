@@ -350,6 +350,74 @@ export interface RbacQueriesApi {
 export const rbacApi = (ctx: RbacTestContext): RbacQueriesApi =>
   ctx.auth.api as unknown as RbacQueriesApi
 
+interface AssignmentResult {
+  success: boolean
+  message: string
+}
+
+interface BulkAssignedResult extends AssignmentResult {
+  assignedCount: number
+  skippedCount: number
+}
+
+interface BulkRemovedResult extends AssignmentResult {
+  removedCount: number
+}
+
+export interface RbacAssignmentsApi {
+  rbacAssignPermissionToRole: (input: {
+    body: { roleId: string; permissionId: string }
+    headers: Headers
+  }) => Promise<AssignmentResult>
+  rbacRemovePermissionFromRole: (input: {
+    body: { roleId: string; permissionId: string }
+    headers: Headers
+  }) => Promise<AssignmentResult>
+  rbacAssignRoleToUser: (input: {
+    body: { userId: string; roleId: string }
+    headers: Headers
+  }) => Promise<AssignmentResult>
+  rbacRemoveRoleFromUser: (input: {
+    body: { userId: string; roleId: string }
+    headers: Headers
+  }) => Promise<AssignmentResult>
+  rbacBulkAssignRoleToUsers: (input: {
+    body: { roleId: string; userIds: string[] }
+    headers: Headers
+  }) => Promise<BulkAssignedResult>
+  rbacBulkRemoveRoleFromUsers: (input: {
+    body: { roleId: string; userIds: string[] }
+    headers: Headers
+  }) => Promise<BulkRemovedResult>
+  rbacBulkAssignPermissionsToRole: (input: {
+    body: { roleId: string; permissionIds: string[] }
+    headers: Headers
+  }) => Promise<BulkAssignedResult>
+  rbacBulkRemovePermissionsFromRole: (input: {
+    body: { roleId: string; permissionIds: string[] }
+    headers: Headers
+  }) => Promise<BulkRemovedResult>
+  rbacBulkRemoveRolesFromUser: (input: {
+    body: { userId: string; roleIds: string[] }
+    headers: Headers
+  }) => Promise<BulkRemovedResult>
+  rbacBulkRemoveRolesFromPermission: (input: {
+    body: { permissionId: string; roleIds: string[] }
+    headers: Headers
+  }) => Promise<BulkRemovedResult>
+  rbacBulkAssignRolesToUser: (input: {
+    body: { userId: string; roleIds: string[] }
+    headers: Headers
+  }) => Promise<BulkAssignedResult>
+  rbacBulkAssignPermissionToRoles: (input: {
+    body: { permissionId: string; roleIds: string[] }
+    headers: Headers
+  }) => Promise<BulkAssignedResult>
+}
+
+export const rbacAssignmentsApi = (ctx: RbacTestContext): RbacAssignmentsApi =>
+  ctx.auth.api as unknown as RbacAssignmentsApi
+
 export async function runAsAdmin<T>(
   ctx: RbacTestContext,
   fn: (headers: Headers) => Promise<T>,
