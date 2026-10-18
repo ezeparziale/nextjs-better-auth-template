@@ -1,4 +1,8 @@
 import type { DBAdapter, DBTransactionAdapter } from "better-auth"
+import { admin } from "better-auth/plugins"
+import { getTestInstance } from "better-auth/test"
+import { rbacPlugin } from "./rbac"
+import type { RBACPluginOptions } from "./types"
 import type { RbacAdapter } from "./utils"
 
 /**
@@ -295,3 +299,156 @@ export function createFakeAdapter(options: FakeAdapterOptions = {}) {
 }
 
 export type FakeAdapter = ReturnType<typeof createFakeAdapter>
+
+/* ------------------------------------------------------------------------- *
+ * e2e harness — getTestInstance for the routes/* endpoint tests.
+ *
+ * Mirrors the invitation-plugin `setupInvitationTest` pattern: a real better-auth
+ * instance on in-memory SQLite with `admin()` + `rbacPlugin()`, the test user
+ * promoted to admin, and fixtures seeded directly through `ctx.db` so the
+ * endpoint tests do not depend on the role/permission/assignment routes.
+ * ------------------------------------------------------------------------- */
+
+export const RBAC_ADMIN_EMAIL = "admin@rbac.test"
+export const RBAC_MEMBER_EMAIL = "member@rbac.test"
+export const RBAC_PASSWORD = "test123456"
+
+export async function setupRbacTest(
+  overrides: Omit<Partial<Parameters<typeof getTestInstance>[0]>, "plugins"> = {},
+  pluginOptions?: RBACPluginOptions,
+) {
+  const ctx = await getTestInstance(
+    {
+      plugins: [admin(), rbacPlugin(pluginOptions)],
+      ...overrides,
+    },
+    { testUser: { email: RBAC_ADMIN_EMAIL } },
+  )
+
+  await ctx.db.update({
+    model: "user",
+    where: [{ field: "email", value: RBAC_ADMIN_EMAIL }],
+    update: { role: "admin" },
+  })
+
+  return ctx
+}
+
+export type RbacTestContext = Awaited<ReturnType<typeof setupRbacTest>>
+
+export interface RbacQueriesApi {
+  rbacCheckPermission: (input: {
+    body: { userId: string; permissionKey: string }
+    headers: Headers
+  }) => Promise<{ hasPermission: boolean }>
+  rbacHasPermission: (input: {
+    body: { permissionKey: string }
+    headers: Headers
+  }) => Promise<{ hasPermission: boolean }>
+}
+
+export const rbacApi = (ctx: RbacTestContext): RbacQueriesApi =>
+  ctx.auth.api as unknown as RbacQueriesApi
+
+export async function runAsAdmin<T>(
+  ctx: RbacTestContext,
+  fn: (headers: Headers) => Promise<T>,
+): Promise<T> {
+  const { headers } = await ctx.signInWithUser(RBAC_ADMIN_EMAIL, RBAC_PASSWORD)
+  return fn(headers)
+}
+
+/** Signs up a fresh non-admin user and returns its id. */
+export async function signUpMember(
+  ctx: RbacTestContext,
+  email = RBAC_MEMBER_EMAIL,
+  name = "Member",
+): Promise<string> {
+  const user = await ctx.auth.api.signUpEmail({
+    body: { email, password: RBAC_PASSWORD, name },
+  })
+  return user.user.id
+}
+
+export async function seedPermission(
+  ctx: RbacTestContext,
+  key: string,
+  overrides: Partial<{
+    name: string
+    description: string
+    isActive: boolean
+  }> = {},
+): Promise<{ id: string }> {
+  return ctx.db.create<Record<string, unknown>, { id: string }>({
+    model: "permission",
+    data: {
+      name: overrides.name ?? key,
+      key,
+      description: overrides.description ?? `Permission ${key}`,
+      isActive: overrides.isActive ?? true,
+    },
+  })
+}
+
+export async function seedRole(
+  ctx: RbacTestContext,
+  key: string,
+  overrides: Partial<{
+    name: string
+    description: string
+    isActive: boolean
+    assignOnJoin: boolean
+    isSystem: boolean
+  }> = {},
+): Promise<{ id: string }> {
+  return ctx.db.create<Record<string, unknown>, { id: string }>({
+    model: "role",
+    data: {
+      name: overrides.name ?? key,
+      key,
+      description: overrides.description ?? `Role ${key}`,
+      isActive: overrides.isActive ?? true,
+      assignOnJoin: overrides.assignOnJoin ?? false,
+      isSystem: overrides.isSystem ?? false,
+    },
+  })
+}
+
+export async function linkRoleToPermission(
+  ctx: RbacTestContext,
+  roleId: string,
+  permissionId: string,
+): Promise<void> {
+  await ctx.db.create({
+    model: "rolePermission",
+    data: { roleId, permissionId },
+  })
+}
+
+export async function assignRoleToUser(
+  ctx: RbacTestContext,
+  userId: string,
+  roleId: string,
+): Promise<void> {
+  await ctx.db.create({
+    model: "userRole",
+    data: { userId, roleId },
+  })
+}
+
+/**
+ * Seeds the full grant chain for `userId` in one call: an active role holding
+ * an active permission, assigned to the user. Returns the permission key.
+ */
+export async function grantPermission(
+  ctx: RbacTestContext,
+  userId: string,
+  permissionKey: string,
+  roleKey = `role-for-${permissionKey}`,
+): Promise<string> {
+  const permission = await seedPermission(ctx, permissionKey)
+  const role = await seedRole(ctx, roleKey)
+  await linkRoleToPermission(ctx, role.id, permission.id)
+  await assignRoleToUser(ctx, userId, role.id)
+  return permissionKey
+}

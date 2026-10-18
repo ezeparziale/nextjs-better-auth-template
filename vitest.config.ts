@@ -7,7 +7,10 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/lib/auth/invitation-plugin/**/*.ts"],
+      include: [
+        "src/lib/auth/invitation-plugin/**/*.ts",
+        "src/lib/auth/rbac-plugin/**/*.ts",
+      ],
       exclude: ["**/*.test.ts", "**/*.d.ts", "**/client.ts", "**/test-helpers.ts"],
     },
   },
