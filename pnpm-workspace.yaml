@@ -15,6 +15,14 @@ minimumReleaseAgeExclude:
   - fast-uri@3.1.6
   - baseline-browser-mapping@2.11.0
   - js-yaml@4.3.2
+  - "@better-auth/core@1.7.29"
+  - "@better-auth/drizzle-adapter@1.7.29"
+  - "@better-auth/kysely-adapter@1.7.29"
+  - "@better-auth/memory-adapter@1.7.29"
+  - "@better-auth/mongo-adapter@1.7.29"
+  - "@better-auth/prisma-adapter@1.7.29"
+  - "@better-auth/telemetry@1.7.29"
+  - better-auth@1.7.29
 overrides:
   baseline-browser-mapping@>=2.0.0 <2.11.0: ^2.11.0
   browserslist@<=4.28.6: ^4.28.7
