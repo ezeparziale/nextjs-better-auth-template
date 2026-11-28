@@ -1260,6 +1260,19 @@ export const rbacBulkAssignRoleToUsers = <O extends RBACPluginOptions>(options: 
                           "Human-readable error message. `User not found.` when the user does not exist, `Role not found.` when at least one role does not exist.",
                         example: "User not found.",
                       },
+                      details: {
+                        type: "object",
+                        description:
+                          "Present when code is USER_NOT_FOUND. The user ids that were not found.",
+                        properties: {
+                          missingUserIds: {
+                            type: "array",
+                            description: "The user ids that were not found.",
+                            items: { type: "string" },
+                            example: ["user_zzZz9xQp"],
+                          },
+                        },
+                      },
                     },
                   },
                   examples: {
@@ -1268,6 +1281,9 @@ export const rbacBulkAssignRoleToUsers = <O extends RBACPluginOptions>(options: 
                       value: {
                         code: "USER_NOT_FOUND",
                         message: "User not found.",
+                        details: {
+                          missingUserIds: ["user_zzZz9xQp"],
+                        },
                       },
                     },
                     roleNotFound: {
@@ -1325,7 +1341,11 @@ export const rbacBulkAssignRoleToUsers = <O extends RBACPluginOptions>(options: 
       const missingUserIds = await findMissingIds(ctx.context.adapter, "user", userIds)
 
       if (missingUserIds.length > 0) {
-        throw APIError.from("NOT_FOUND", RBAC_ERROR_CODES.USER_NOT_FOUND)
+        throw new APIError("NOT_FOUND", {
+          code: RBAC_ERROR_CODES.USER_NOT_FOUND.code,
+          message: RBAC_ERROR_CODES.USER_NOT_FOUND.message,
+          details: { missingUserIds },
+        })
       }
 
       const { assignedCount, skippedCount } = await assignBatch({
@@ -1540,6 +1560,19 @@ export const rbacBulkRemoveRoleFromUsers = <O extends RBACPluginOptions>(
                           "Human-readable error message. `User not found.` when at least one user does not exist, `Role not found.` when the role does not exist.",
                         example: "User not found.",
                       },
+                      details: {
+                        type: "object",
+                        description:
+                          "Present when code is USER_NOT_FOUND. The user ids that were not found.",
+                        properties: {
+                          missingUserIds: {
+                            type: "array",
+                            description: "The user ids that were not found.",
+                            items: { type: "string" },
+                            example: ["user_zzZz9xQp"],
+                          },
+                        },
+                      },
                     },
                   },
                   examples: {
@@ -1548,6 +1581,9 @@ export const rbacBulkRemoveRoleFromUsers = <O extends RBACPluginOptions>(
                       value: {
                         code: "USER_NOT_FOUND",
                         message: "User not found.",
+                        details: {
+                          missingUserIds: ["user_zzZz9xQp"],
+                        },
                       },
                     },
                     roleNotFound: {
@@ -1604,7 +1640,11 @@ export const rbacBulkRemoveRoleFromUsers = <O extends RBACPluginOptions>(
       const missingUserIds = await findMissingIds(ctx.context.adapter, "user", userIds)
 
       if (missingUserIds.length > 0) {
-        throw APIError.from("NOT_FOUND", RBAC_ERROR_CODES.USER_NOT_FOUND)
+        throw new APIError("NOT_FOUND", {
+          code: RBAC_ERROR_CODES.USER_NOT_FOUND.code,
+          message: RBAC_ERROR_CODES.USER_NOT_FOUND.message,
+          details: { missingUserIds },
+        })
       }
 
       // Delete assignments
@@ -1844,6 +1884,19 @@ export const rbacBulkAssignPermissionsToRole = <O extends RBACPluginOptions>(
                           "Human-readable error message. `Role not found.` when the role does not exist, `Permission not found.` when at least one permission does not exist.",
                         example: "Role not found.",
                       },
+                      details: {
+                        type: "object",
+                        description:
+                          "Present when code is PERMISSION_NOT_FOUND. The permission ids that were not found.",
+                        properties: {
+                          missingPermissionIds: {
+                            type: "array",
+                            description: "The permission ids that were not found.",
+                            items: { type: "string" },
+                            example: ["permission_zzZz9xQp"],
+                          },
+                        },
+                      },
                     },
                   },
                   examples: {
@@ -1859,6 +1912,9 @@ export const rbacBulkAssignPermissionsToRole = <O extends RBACPluginOptions>(
                       value: {
                         code: "PERMISSION_NOT_FOUND",
                         message: "Permission not found.",
+                        details: {
+                          missingPermissionIds: ["permission_zzZz9xQp"],
+                        },
                       },
                     },
                   },
@@ -1919,7 +1975,11 @@ export const rbacBulkAssignPermissionsToRole = <O extends RBACPluginOptions>(
       )
 
       if (missingPermissionIds.length > 0) {
-        throw APIError.from("NOT_FOUND", RBAC_ERROR_CODES.PERMISSION_NOT_FOUND)
+        throw new APIError("NOT_FOUND", {
+          code: RBAC_ERROR_CODES.PERMISSION_NOT_FOUND.code,
+          message: RBAC_ERROR_CODES.PERMISSION_NOT_FOUND.message,
+          details: { missingPermissionIds },
+        })
       }
 
       const { assignedCount, skippedCount } = await assignBatch({
@@ -2149,6 +2209,19 @@ export const rbacBulkRemovePermissionsFromRole = <O extends RBACPluginOptions>(
                           "Human-readable error message. `Role not found.` when the role does not exist, `Permission not found.` when at least one permission does not exist.",
                         example: "Role not found.",
                       },
+                      details: {
+                        type: "object",
+                        description:
+                          "Present when code is PERMISSION_NOT_FOUND. The permission ids that were not found.",
+                        properties: {
+                          missingPermissionIds: {
+                            type: "array",
+                            description: "The permission ids that were not found.",
+                            items: { type: "string" },
+                            example: ["permission_zzZz9xQp"],
+                          },
+                        },
+                      },
                     },
                   },
                   examples: {
@@ -2164,6 +2237,9 @@ export const rbacBulkRemovePermissionsFromRole = <O extends RBACPluginOptions>(
                       value: {
                         code: "PERMISSION_NOT_FOUND",
                         message: "Permission not found.",
+                        details: {
+                          missingPermissionIds: ["permission_zzZz9xQp"],
+                        },
                       },
                     },
                   },
@@ -2223,7 +2299,11 @@ export const rbacBulkRemovePermissionsFromRole = <O extends RBACPluginOptions>(
       )
 
       if (missingPermissionIds.length > 0) {
-        throw APIError.from("NOT_FOUND", RBAC_ERROR_CODES.PERMISSION_NOT_FOUND)
+        throw new APIError("NOT_FOUND", {
+          code: RBAC_ERROR_CODES.PERMISSION_NOT_FOUND.code,
+          message: RBAC_ERROR_CODES.PERMISSION_NOT_FOUND.message,
+          details: { missingPermissionIds },
+        })
       }
 
       // Delete assignments
@@ -2697,7 +2777,7 @@ export const rbacBulkRemoveRolesFromPermission = <O extends RBACPluginOptions>(
               },
             },
             404: {
-              description: "Permission not found",
+              description: "Role or permission not found",
               content: {
                 "application/json": {
                   schema: {
@@ -2705,15 +2785,32 @@ export const rbacBulkRemoveRolesFromPermission = <O extends RBACPluginOptions>(
                     properties: {
                       code: {
                         type: "string",
-                        enum: ["PERMISSION_NOT_FOUND"],
+                        enum: ["PERMISSION_NOT_FOUND", "ROLE_NOT_FOUND"],
                         description: "The error code.",
                         example: "PERMISSION_NOT_FOUND",
                       },
                       message: {
                         type: "string",
-                        enum: [RBAC_ERROR_CODES.PERMISSION_NOT_FOUND.message],
-                        description: "Human-readable error message.",
+                        enum: [
+                          RBAC_ERROR_CODES.PERMISSION_NOT_FOUND.message,
+                          RBAC_ERROR_CODES.ROLE_NOT_FOUND.message,
+                        ],
+                        description:
+                          "Human-readable error message. `Permission not found.` when the permission does not exist, `Role not found.` when at least one role does not exist.",
                         example: "Permission not found.",
+                      },
+                      details: {
+                        type: "object",
+                        description:
+                          "Present when code is ROLE_NOT_FOUND. The role ids that were not found.",
+                        properties: {
+                          missingRoleIds: {
+                            type: "array",
+                            description: "The role ids that were not found.",
+                            items: { type: "string" },
+                            example: ["role_zzZz9xQp"],
+                          },
+                        },
                       },
                     },
                   },
@@ -2723,6 +2820,16 @@ export const rbacBulkRemoveRolesFromPermission = <O extends RBACPluginOptions>(
                       value: {
                         code: "PERMISSION_NOT_FOUND",
                         message: "Permission not found.",
+                      },
+                    },
+                    roleNotFound: {
+                      summary: "Role not found.",
+                      value: {
+                        code: "ROLE_NOT_FOUND",
+                        message: "Role not found.",
+                        details: {
+                          missingRoleIds: ["role_zzZz9xQp"],
+                        },
                       },
                     },
                   },
@@ -2775,8 +2882,15 @@ export const rbacBulkRemoveRolesFromPermission = <O extends RBACPluginOptions>(
         where: [{ field: "id", operator: "in", value: roleIds }],
       })
 
-      if (roles.length !== roleIds.length) {
-        throw APIError.from("NOT_FOUND", RBAC_ERROR_CODES.ROLE_NOT_FOUND)
+      const foundRoleIds = new Set(roles.map((role) => role.id))
+      const missingRoleIds = roleIds.filter((id) => !foundRoleIds.has(id))
+
+      if (missingRoleIds.length > 0) {
+        throw new APIError("NOT_FOUND", {
+          code: RBAC_ERROR_CODES.ROLE_NOT_FOUND.code,
+          message: RBAC_ERROR_CODES.ROLE_NOT_FOUND.message,
+          details: { missingRoleIds },
+        })
       }
 
       roles.forEach(assertRoleModifiable)
@@ -3003,6 +3117,19 @@ export const rbacBulkAssignRolesToUser = <O extends RBACPluginOptions>(options: 
                           "Human-readable error message. `User not found.` when the user does not exist, `Role not found.` when at least one role does not exist.",
                         example: "User not found.",
                       },
+                      details: {
+                        type: "object",
+                        description:
+                          "Present when code is ROLE_NOT_FOUND. The role ids that were not found.",
+                        properties: {
+                          missingRoleIds: {
+                            type: "array",
+                            description: "The role ids that were not found.",
+                            items: { type: "string" },
+                            example: ["role_zzZz9xQp"],
+                          },
+                        },
+                      },
                     },
                   },
                   examples: {
@@ -3018,6 +3145,9 @@ export const rbacBulkAssignRolesToUser = <O extends RBACPluginOptions>(options: 
                       value: {
                         code: "ROLE_NOT_FOUND",
                         message: "Role not found.",
+                        details: {
+                          missingRoleIds: ["role_zzZz9xQp"],
+                        },
                       },
                     },
                   },
@@ -3068,7 +3198,11 @@ export const rbacBulkAssignRolesToUser = <O extends RBACPluginOptions>(options: 
       const missingRoleIds = await findMissingIds(ctx.context.adapter, "role", roleIds)
 
       if (missingRoleIds.length > 0) {
-        throw APIError.from("NOT_FOUND", RBAC_ERROR_CODES.ROLE_NOT_FOUND)
+        throw new APIError("NOT_FOUND", {
+          code: RBAC_ERROR_CODES.ROLE_NOT_FOUND.code,
+          message: RBAC_ERROR_CODES.ROLE_NOT_FOUND.message,
+          details: { missingRoleIds },
+        })
       }
 
       const { assignedCount, skippedCount } = await assignBatch({
@@ -3303,6 +3437,19 @@ export const rbacBulkAssignPermissionToRoles = <O extends RBACPluginOptions>(
                           "Human-readable error message. `Role not found.` when at least one role does not exist, `Permission not found.` when the permission does not exist.",
                         example: "Role not found.",
                       },
+                      details: {
+                        type: "object",
+                        description:
+                          "Present when code is ROLE_NOT_FOUND. The role ids that were not found.",
+                        properties: {
+                          missingRoleIds: {
+                            type: "array",
+                            description: "The role ids that were not found.",
+                            items: { type: "string" },
+                            example: ["role_zzZz9xQp"],
+                          },
+                        },
+                      },
                     },
                   },
                   examples: {
@@ -3311,6 +3458,9 @@ export const rbacBulkAssignPermissionToRoles = <O extends RBACPluginOptions>(
                       value: {
                         code: "ROLE_NOT_FOUND",
                         message: "Role not found.",
+                        details: {
+                          missingRoleIds: ["role_zzZz9xQp"],
+                        },
                       },
                     },
                     permissionNotFound: {
@@ -3371,8 +3521,15 @@ export const rbacBulkAssignPermissionToRoles = <O extends RBACPluginOptions>(
         where: [{ field: "id", operator: "in", value: roleIds }],
       })
 
-      if (roles.length !== roleIds.length) {
-        throw APIError.from("NOT_FOUND", RBAC_ERROR_CODES.ROLE_NOT_FOUND)
+      const foundRoleIds = new Set(roles.map((role) => role.id))
+      const missingRoleIds = roleIds.filter((id) => !foundRoleIds.has(id))
+
+      if (missingRoleIds.length > 0) {
+        throw new APIError("NOT_FOUND", {
+          code: RBAC_ERROR_CODES.ROLE_NOT_FOUND.code,
+          message: RBAC_ERROR_CODES.ROLE_NOT_FOUND.message,
+          details: { missingRoleIds },
+        })
       }
 
       roles.forEach(assertRoleModifiable)

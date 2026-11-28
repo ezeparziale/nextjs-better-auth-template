@@ -584,7 +584,10 @@ describe("rbac-plugin routes/assignments", () => {
         }),
       ).rejects.toMatchObject({
         statusCode: 404,
-        body: { code: "USER_NOT_FOUND" },
+        body: {
+          code: "USER_NOT_FOUND",
+          details: { missingUserIds: ["ghost-user"] },
+        },
       })
     })
 
@@ -659,7 +662,10 @@ describe("rbac-plugin routes/assignments", () => {
         }),
       ).rejects.toMatchObject({
         statusCode: 404,
-        body: { code: "USER_NOT_FOUND" },
+        body: {
+          code: "USER_NOT_FOUND",
+          details: { missingUserIds: ["ghost-user"] },
+        },
       })
     })
   })
@@ -736,7 +742,10 @@ describe("rbac-plugin routes/assignments", () => {
         }),
       ).rejects.toMatchObject({
         statusCode: 404,
-        body: { code: "PERMISSION_NOT_FOUND" },
+        body: {
+          code: "PERMISSION_NOT_FOUND",
+          details: { missingPermissionIds: ["ghost-perm"] },
+        },
       })
     })
   })
@@ -812,7 +821,10 @@ describe("rbac-plugin routes/assignments", () => {
         }),
       ).rejects.toMatchObject({
         statusCode: 404,
-        body: { code: "PERMISSION_NOT_FOUND" },
+        body: {
+          code: "PERMISSION_NOT_FOUND",
+          details: { missingPermissionIds: ["ghost-perm"] },
+        },
       })
     })
   })
@@ -920,7 +932,10 @@ describe("rbac-plugin routes/assignments", () => {
         }),
       ).rejects.toMatchObject({
         statusCode: 404,
-        body: { code: "ROLE_NOT_FOUND" },
+        body: {
+          code: "ROLE_NOT_FOUND",
+          details: { missingRoleIds: ["ghost-role"] },
+        },
       })
     })
 
@@ -994,7 +1009,10 @@ describe("rbac-plugin routes/assignments", () => {
         }),
       ).rejects.toMatchObject({
         statusCode: 404,
-        body: { code: "ROLE_NOT_FOUND" },
+        body: {
+          code: "ROLE_NOT_FOUND",
+          details: { missingRoleIds: ["ghost-role"] },
+        },
       })
     })
   })
@@ -1058,7 +1076,10 @@ describe("rbac-plugin routes/assignments", () => {
         }),
       ).rejects.toMatchObject({
         statusCode: 404,
-        body: { code: "ROLE_NOT_FOUND" },
+        body: {
+          code: "ROLE_NOT_FOUND",
+          details: { missingRoleIds: ["ghost-role"] },
+        },
       })
     })
 
