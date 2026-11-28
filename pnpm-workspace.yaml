@@ -23,6 +23,7 @@ minimumReleaseAgeExclude:
   - "@better-auth/prisma-adapter@1.7.29"
   - "@better-auth/telemetry@1.7.29"
   - better-auth@1.7.29
+  - "@better-auth/passkey@1.7.29"
 overrides:
   baseline-browser-mapping@>=2.0.0 <2.11.0: ^2.11.0
   browserslist@<=4.28.6: ^4.28.7

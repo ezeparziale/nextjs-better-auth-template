@@ -26,7 +26,7 @@
     "**/*": "prettier --write --ignore-unknown"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.2",
+    "@better-auth/passkey": "1.7.29",
     "@hookform/resolvers": "5.6.0",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
