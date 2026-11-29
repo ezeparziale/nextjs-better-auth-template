@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ColumnFiltersState,
   ColumnVisibilityState,
@@ -74,6 +74,10 @@ export function useServerDataTable<TData extends RowData>({
 
   const [data, setData] = useState<TData[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [retryKey, setRetryKey] = useState(0)
+
+  const retry = useCallback(() => setRetryKey((key) => key + 1), [])
 
   const ignoredParams = useMemo(
     () => [...DEFAULT_RESERVED_PARAMS, ...reservedParams],
@@ -169,6 +173,7 @@ export function useServerDataTable<TData extends RowData>({
     let cancelled = false
     const load = async () => {
       setLoading(true)
+      setError(null)
       try {
         const filtersRecord: Record<string, string[]> = {}
         columnFilters.forEach((filter) => {
@@ -188,6 +193,9 @@ export function useServerDataTable<TData extends RowData>({
         setTotal(response.total)
       } catch (err) {
         console.error("Error:", err)
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Something went wrong")
+        }
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -204,6 +212,7 @@ export function useServerDataTable<TData extends RowData>({
     refreshKey,
     columnFilters,
     fetchData,
+    retryKey,
   ])
 
   const filterParamByColumnId = useMemo(
@@ -326,6 +335,8 @@ export function useServerDataTable<TData extends RowData>({
   return {
     table,
     loading,
+    error,
+    retry,
     data,
     total,
     searchInput,

@@ -84,22 +84,31 @@ export default function InvitationsTable({
     [],
   )
 
-  const { table, loading, searchInput, handleClearSearch, handleSearchChange } =
-    useServerDataTable<InvitationRow>({
-      columns: invitationsColumns,
-      fetchData,
-      getRowId: (row) => row.id,
-      initialParams,
-      reservedParams: RESERVED_PARAMS,
-      sortableColumns: SORTABLE_COLUMNS,
-      defaultSorting: [{ id: "invitedAt", desc: true }],
-    })
+  const {
+    table,
+    loading,
+    error,
+    retry,
+    searchInput,
+    handleClearSearch,
+    handleSearchChange,
+  } = useServerDataTable<InvitationRow>({
+    columns: invitationsColumns,
+    fetchData,
+    getRowId: (row) => row.id,
+    initialParams,
+    reservedParams: RESERVED_PARAMS,
+    sortableColumns: SORTABLE_COLUMNS,
+    defaultSorting: [{ id: "invitedAt", desc: true }],
+  })
 
   return (
     <>
       <TableDefault<InvitationRow>
         table={table}
         loading={loading}
+        error={error}
+        onRetry={retry}
         searchInput={searchInput}
         onSearchChange={handleSearchChange}
         onClearSearch={handleClearSearch}

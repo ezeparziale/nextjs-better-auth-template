@@ -1,4 +1,5 @@
 export * from "./data-table-column-header"
+export * from "./data-table-error"
 export * from "./data-table-faceted-filter"
 export * from "./features"
 export * from "./data-table-loading-row"

@@ -134,17 +134,24 @@ export default function UsersTable({
     [],
   )
 
-  const { table, loading, searchInput, handleClearSearch, handleSearchChange } =
-    useServerDataTable<UserWithRoleRow>({
-      columns,
-      fetchData,
-      getRowId: (row) => row.id,
-      initialParams,
-      defaultColumnVisibility: DEFAULT_COLUMN_VISIBILITY,
-      sortableColumns: SORTABLE_COLUMNS,
-      reservedParams: RESERVED_PARAMS,
-      enableSelection: true,
-    })
+  const {
+    table,
+    loading,
+    error,
+    retry,
+    searchInput,
+    handleClearSearch,
+    handleSearchChange,
+  } = useServerDataTable<UserWithRoleRow>({
+    columns,
+    fetchData,
+    getRowId: (row) => row.id,
+    initialParams,
+    defaultColumnVisibility: DEFAULT_COLUMN_VISIBILITY,
+    sortableColumns: SORTABLE_COLUMNS,
+    reservedParams: RESERVED_PARAMS,
+    enableSelection: true,
+  })
 
   const selectedUserIds = table.getSelectedRowModel().rows.map((row) => row.original.id)
 
@@ -153,6 +160,8 @@ export default function UsersTable({
       <TableDefault<UserWithRoleRow>
         table={table}
         loading={loading}
+        error={error}
+        onRetry={retry}
         searchInput={searchInput}
         onSearchChange={handleSearchChange}
         onClearSearch={handleClearSearch}

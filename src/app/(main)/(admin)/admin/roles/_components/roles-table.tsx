@@ -120,20 +120,29 @@ export default function RolesTable({
     [],
   )
 
-  const { table, loading, searchInput, handleClearSearch, handleSearchChange } =
-    useServerDataTable<Role>({
-      columns,
-      fetchData,
-      getRowId: (row) => row.id,
-      initialParams,
-      defaultColumnVisibility: DEFAULT_COLUMN_VISIBILITY,
-      sortableColumns: SORTABLE_COLUMNS,
-    })
+  const {
+    table,
+    loading,
+    error,
+    retry,
+    searchInput,
+    handleClearSearch,
+    handleSearchChange,
+  } = useServerDataTable<Role>({
+    columns,
+    fetchData,
+    getRowId: (row) => row.id,
+    initialParams,
+    defaultColumnVisibility: DEFAULT_COLUMN_VISIBILITY,
+    sortableColumns: SORTABLE_COLUMNS,
+  })
 
   return (
     <TableDefault<Role>
       table={table}
       loading={loading}
+      error={error}
+      onRetry={retry}
       searchInput={searchInput}
       onSearchChange={handleSearchChange}
       onClearSearch={handleClearSearch}

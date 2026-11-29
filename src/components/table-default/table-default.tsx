@@ -6,6 +6,7 @@ import type { RowData, Table as TableType } from "@tanstack/react-table"
 import { XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
+  DataTableError,
   DataTableFacetedFilter,
   DataTableLoading,
   DataTableLoadingRow,
@@ -30,6 +31,8 @@ import type { TableEmptyState, TableFilter } from "./types"
 interface TableDefaultProps<TData extends RowData> {
   table: TableType<DataTableFeatures, TData>
   loading: boolean
+  error?: string | null
+  onRetry?: () => void
   searchInput: string
   onSearchChange: (value: string) => void
   onClearSearch: () => void
@@ -53,6 +56,8 @@ interface TableDefaultProps<TData extends RowData> {
 export function TableDefault<TData extends RowData>({
   table,
   loading,
+  error,
+  onRetry,
   searchInput,
   onSearchChange,
   onClearSearch,
@@ -163,7 +168,13 @@ export function TableDefault<TData extends RowData>({
             ))}
           </TableHeader>
           <TableBody>
-            {loading ? (
+            {error ? (
+              <TableRow>
+                <TableCell colSpan={totalColumns} className="h-24 text-center">
+                  <DataTableError message={error} onRetry={onRetry} />
+                </TableCell>
+              </TableRow>
+            ) : loading ? (
               <DataTableLoadingRow
                 table={table}
                 rowCount={Math.min(table.atoms.pagination.get().pageSize, 5)}
