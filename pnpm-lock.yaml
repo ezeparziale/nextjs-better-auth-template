@@ -83,8 +83,8 @@ importers:
         specifier: 0.4.6
         version: 0.4.6(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       nodemailer:
-        specifier: 9.1.1
-        version: 9.1.1
+        specifier: 10.6.1
+        version: 10.6.1
       pg:
         specifier: 8.22.0
         version: 8.22.0
@@ -6438,12 +6438,12 @@ packages:
       }
     engines: { node: ">=18" }
 
-  nodemailer@9.1.1:
+  nodemailer@10.6.1:
     resolution:
       {
-        integrity: sha512-izw9mVKFix6YSnC9eLgV6g1opl9DUlRio9ZNcq+Wu9Ujn2UwF+8Nl0B8nz22kEC+CTZCvinkxwJ0DeFbb6NwcQ==,
+        integrity: sha512-d7kfFfS/tR4Aca+SBvRaQ+MXKNv7d2JiRe5TxaRcFT/kYMh4GGPnW9aKksTIEvyEbA7d/7HYWE4YPDEHxzJj/g==,
       }
-    engines: { node: ">=6.0.0" }
+    engines: { node: ">=20.0.0" }
 
   normalize-path@3.0.0:
     resolution:
@@ -12206,7 +12206,7 @@ snapshots:
 
   node-releases@2.0.56: {}
 
-  nodemailer@9.1.1: {}
+  nodemailer@10.6.1: {}
 
   normalize-path@3.0.0: {}
 
