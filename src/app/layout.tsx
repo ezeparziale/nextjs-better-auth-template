@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
+import { siteDescription, siteName, siteUrl } from "@/lib/site"
 import { Toaster } from "@/components/ui/sonner"
 import Providers from "@/components/providers"
 import "@/styles/globals.css"
@@ -15,13 +16,18 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    template: "%s | Nog",
-    default: "Nog",
+    template: `%s | ${siteName}`,
+    default: siteName,
   },
-  description: "Nog is a template for Next.js projects using better-auth.",
+  description: siteDescription,
   keywords: ["next.js", "better-auth", "template", "rbac"],
   creator: "@ezeparziale",
+  robots: {
+    index: false,
+    follow: false,
+  },
 }
 
 export default function RootLayout({
