@@ -366,7 +366,7 @@ importers:
         version: 3.3.6(supports-color@7.2.0)
       "@ianvs/prettier-plugin-sort-imports":
         specifier: 4.7.1
-        version: 4.7.1(prettier@3.9.6)(supports-color@7.2.0)
+        version: 4.7.1(prettier@3.10.3)(supports-color@7.2.0)
       "@react-email/ui":
         specifier: 6.9.1
         version: 6.9.1(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.6.12)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -402,7 +402,7 @@ importers:
         version: 10.1.8(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
       eslint-plugin-prettier:
         specifier: 5.5.6
-        version: 5.5.6(eslint-config-prettier@10.1.8(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0)))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.6)
+        version: 5.5.6(eslint-config-prettier@10.1.8(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0)))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.10.3)
       husky:
         specifier: 9.1.7
         version: 9.1.7
@@ -410,11 +410,11 @@ importers:
         specifier: 17.3.0
         version: 17.3.0
       prettier:
-        specifier: 3.9.6
-        version: 3.9.6
+        specifier: 3.10.3
+        version: 3.10.3
       prettier-plugin-tailwindcss:
         specifier: 0.8.1
-        version: 0.8.1(@ianvs/prettier-plugin-sort-imports@4.7.1(prettier@3.9.6)(supports-color@7.2.0))(prettier@3.9.6)
+        version: 0.8.1(@ianvs/prettier-plugin-sort-imports@4.7.1(prettier@3.10.3)(supports-color@7.2.0))(prettier@3.10.3)
       prisma:
         specifier: 7.10.0
         version: 7.10.0(@types/node@26.6.12)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(magicast@0.5.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@5.9.3)
@@ -7239,10 +7239,10 @@ packages:
       prettier-plugin-svelte:
         optional: true
 
-  prettier@3.9.6:
+  prettier@3.10.3:
     resolution:
       {
-        integrity: sha512-OpN0zzVdiaiAhxpuuj5efpIS4sY9j7bY6uR5mnj5yPzGkdkjNKSJeUThPb60Jw29QuAZgA4o+/iB49kFiaBX6g==,
+        integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==,
       }
     engines: { node: ">=14" }
     hasBin: true
@@ -8984,13 +8984,13 @@ snapshots:
 
   "@humanwhocodes/retry@0.4.3": {}
 
-  "@ianvs/prettier-plugin-sort-imports@4.7.1(prettier@3.9.6)(supports-color@7.2.0)":
+  "@ianvs/prettier-plugin-sort-imports@4.7.1(prettier@3.10.3)(supports-color@7.2.0)":
     dependencies:
       "@babel/generator": 7.29.1
       "@babel/parser": 7.29.3
       "@babel/traverse": 7.29.0(supports-color@7.2.0)
       "@babel/types": 7.29.0
-      prettier: 3.9.6
+      prettier: 3.10.3
       semver: 7.8.0
     transitivePeerDependencies:
       - supports-color
@@ -10364,7 +10364,7 @@ snapshots:
       entities: 4.5.0
       html-to-text: 9.0.5
       html5parser: 3.0.0
-      prettier: 3.9.6
+      prettier: 3.10.3
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
@@ -11748,10 +11748,10 @@ snapshots:
       safe-regex-test: 1.1.0
       string.prototype.includes: 2.0.1
 
-  eslint-plugin-prettier@5.5.6(eslint-config-prettier@10.1.8(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0)))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.6):
+  eslint-plugin-prettier@5.5.6(eslint-config-prettier@10.1.8(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0)))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.10.3):
     dependencies:
       eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      prettier: 3.9.6
+      prettier: 3.10.3
       prettier-linter-helpers: 1.0.1
       synckit: 0.11.13
     optionalDependencies:
@@ -12814,13 +12814,13 @@ snapshots:
     dependencies:
       fast-diff: 1.3.0
 
-  prettier-plugin-tailwindcss@0.8.1(@ianvs/prettier-plugin-sort-imports@4.7.1(prettier@3.9.6)(supports-color@7.2.0))(prettier@3.9.6):
+  prettier-plugin-tailwindcss@0.8.1(@ianvs/prettier-plugin-sort-imports@4.7.1(prettier@3.10.3)(supports-color@7.2.0))(prettier@3.10.3):
     dependencies:
-      prettier: 3.9.6
+      prettier: 3.10.3
     optionalDependencies:
-      "@ianvs/prettier-plugin-sort-imports": 4.7.1(prettier@3.9.6)(supports-color@7.2.0)
+      "@ianvs/prettier-plugin-sort-imports": 4.7.1(prettier@3.10.3)(supports-color@7.2.0)
 
-  prettier@3.9.6: {}
+  prettier@3.10.3: {}
 
   prisma@7.10.0(@types/node@26.6.12)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(magicast@0.5.4)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@5.9.3):
     dependencies:
