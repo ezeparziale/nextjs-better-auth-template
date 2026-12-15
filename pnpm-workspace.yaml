@@ -7,6 +7,18 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - prettier@3.10.3
   - "@types/react@19.3.4"
+  - "@next/env@16.5.2"
+  - "@next/eslint-plugin-next@16.5.2"
+  - "@next/swc-darwin-arm64@16.5.2"
+  - "@next/swc-darwin-x64@16.5.2"
+  - "@next/swc-linux-arm64-gnu@16.5.2"
+  - "@next/swc-linux-arm64-musl@16.5.2"
+  - "@next/swc-linux-x64-gnu@16.5.2"
+  - "@next/swc-linux-x64-musl@16.5.2"
+  - "@next/swc-win32-arm64-msvc@16.5.2"
+  - "@next/swc-win32-x64-msvc@16.5.2"
+  - eslint-config-next@16.5.2
+  - next@16.5.2
 overrides:
   "@vitest/mocker@>=5.0.0-beta.1 <5.0.3": ^5.0.3
   brace-expansion@<1.1.21: ^1.1.21
