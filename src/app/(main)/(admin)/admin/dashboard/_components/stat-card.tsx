@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 interface StatCardProps {
   label: string
-  value: number
+  value: number | string
   hint: string
   icon: LucideIcon
   iconClassName?: string
