@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { sendInvitationEmail } from "../../email/send-email"
+import { INVITATION_MAX_EXPIRES_IN_DAYS } from "./constants"
 import { INVITATION_ERROR_CODES } from "./error-codes"
 import {
   ADMIN_EMAIL,
@@ -121,6 +122,33 @@ describe("invitation-plugin", () => {
         expiresInDays: 5,
       })
       expectInvitationExpiry(invitation.expiresAt, 5)
+    })
+
+    it("accepts expiresInDays at the max boundary", async () => {
+      await runAsAdmin(ctx, async (headers) => {
+        const { invitation } = await api.invitationCreate({
+          body: {
+            email: "max-expiry@test.com",
+            expiresInDays: INVITATION_MAX_EXPIRES_IN_DAYS,
+          },
+          headers,
+        })
+        expectInvitationExpiry(invitation.expiresAt, INVITATION_MAX_EXPIRES_IN_DAYS)
+      })
+    })
+
+    it("rejects expiresInDays above the max", async () => {
+      await runAsAdmin(ctx, async (headers) => {
+        await expect(
+          api.invitationCreate({
+            body: {
+              email: "over-max-expiry@test.com",
+              expiresInDays: INVITATION_MAX_EXPIRES_IN_DAYS + 1,
+            },
+            headers,
+          }),
+        ).rejects.toMatchObject({ statusCode: 400 })
+      })
     })
 
     it("rejects invalid emails", async () => {

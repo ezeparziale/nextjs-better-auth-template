@@ -13,6 +13,7 @@ import {
   INVITATION_EXPIRED_MESSAGE,
   INVITATION_EXPIRES_IN_DAYS,
   INVITATION_HEADER,
+  INVITATION_MAX_EXPIRES_IN_DAYS,
 } from "./constants"
 import { INVITATION_ERROR_CODES } from "./error-codes"
 import { schema } from "./schema"
@@ -177,6 +178,10 @@ export const invitationPlugin = (options?: InvitationPluginOptions) => {
               .number()
               .int()
               .positive()
+              .max(
+                INVITATION_MAX_EXPIRES_IN_DAYS,
+                `Expiry must be ${INVITATION_MAX_EXPIRES_IN_DAYS} days or less`,
+              )
               .default(defaultExpiresInDays)
               .optional()
               .meta({

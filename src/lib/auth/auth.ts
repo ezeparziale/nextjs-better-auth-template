@@ -13,6 +13,7 @@ import {
 } from "../email/send-email"
 import { adminPlusPlugin } from "./admin-plus-plugin"
 import { invitationPlugin } from "./invitation-plugin"
+import { INVITATION_EXPIRES_IN_DAYS } from "./invitation-plugin/constants"
 import {
   PERMISSION_KEY_ERROR_MESSAGE,
   PERMISSION_KEY_PATTERN,
@@ -226,7 +227,9 @@ export const auth = betterAuth({
       systemProtectionMode: SYSTEM_PROTECTION_MODE,
     }),
     adminPlusPlugin(),
-    ...(INVITATIONS_ENABLED ? [invitationPlugin({ expiresInDays: 30 })] : []),
+    ...(INVITATIONS_ENABLED
+      ? [invitationPlugin({ expiresInDays: INVITATION_EXPIRES_IN_DAYS })]
+      : []),
   ],
   databaseHooks: {
     user: {

@@ -5,6 +5,10 @@ import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import * as z from "zod"
 import { authClient } from "@/lib/auth/auth-client"
+import {
+  INVITATION_EXPIRES_IN_DAYS,
+  INVITATION_MAX_EXPIRES_IN_DAYS,
+} from "@/lib/auth/invitation-plugin/constants"
 import { Button } from "@/components/ui/button"
 import { useDataTable } from "@/components/ui/data-table"
 import {
@@ -26,7 +30,10 @@ const inviteUserSchema = z.object({
     .number()
     .int("Expiry must be a whole number")
     .positive("Expiry must be greater than 0")
-    .max(365, "Expiry must be 365 days or less"),
+    .max(
+      INVITATION_MAX_EXPIRES_IN_DAYS,
+      `Expiry must be ${INVITATION_MAX_EXPIRES_IN_DAYS} days or less`,
+    ),
 })
 
 type FormData = z.infer<typeof inviteUserSchema>
@@ -42,7 +49,7 @@ export default function InviteUserDialog({ isOpen, setIsOpen }: InviteUserDialog
     resolver: zodResolver(inviteUserSchema),
     defaultValues: {
       email: "",
-      expiresInDays: 30,
+      expiresInDays: INVITATION_EXPIRES_IN_DAYS,
     },
     mode: "onChange",
   })
@@ -117,7 +124,7 @@ export default function InviteUserDialog({ isOpen, setIsOpen }: InviteUserDialog
                     id={field.name}
                     type="number"
                     min={1}
-                    max={365}
+                    max={INVITATION_MAX_EXPIRES_IN_DAYS}
                     value={field.value ?? ""}
                     onChange={(e) =>
                       field.onChange(
@@ -128,7 +135,8 @@ export default function InviteUserDialog({ isOpen, setIsOpen }: InviteUserDialog
                   />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   <FieldDescription>
-                    The invitation will expire after this many days. Defaults to 30.
+                    The invitation will expire after this many days. Defaults to{" "}
+                    {INVITATION_EXPIRES_IN_DAYS}.
                   </FieldDescription>
                 </Field>
               )}
