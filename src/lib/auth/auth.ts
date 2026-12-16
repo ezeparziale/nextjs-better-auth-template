@@ -11,6 +11,7 @@ import {
   sendVerificationEmail,
   sendWelcomeEmail,
 } from "../email/send-email"
+import { siteName } from "../site"
 import { adminPlusPlugin } from "./admin-plus-plugin"
 import { invitationPlugin } from "./invitation-plugin"
 import { INVITATION_EXPIRES_IN_DAYS } from "./invitation-plugin/constants"
@@ -32,7 +33,7 @@ export const INVITATIONS_ENABLED =
   (process.env.INVITATIONS_ENABLED ?? "true") !== "false"
 
 export const auth = betterAuth({
-  appName: "Template",
+  appName: siteName,
   database: prismaAdapter(db, {
     provider: "postgresql",
     transaction: true,
