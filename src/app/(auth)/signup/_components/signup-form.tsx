@@ -82,9 +82,7 @@ export default function SignUpForm({ invitation }: { invitation?: string }) {
         }
       } else {
         toast.success("Sign up successful")
-        setTimeout(() => {
-          router.push("/login")
-        }, 500)
+        router.replace("/login")
       }
     } catch {
       toast.error("Something went wrong")
