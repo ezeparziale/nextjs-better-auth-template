@@ -7,7 +7,7 @@ import { PageShell } from "@/components/page-shell"
 import AdminUsersTabs from "./_components/admin-users-tabs"
 import CreateUserButton from "./_components/create-user-button"
 import { ExportUsersButton } from "./_components/export-users-button"
-import InvitationsPanel from "./_components/invitations-panel"
+import InvitationsTable from "./_components/invitations-table"
 import UsersTable from "./_components/users-table"
 
 const PAGE = definePage({
@@ -45,7 +45,7 @@ export default async function UsersAdminPage(props: { searchParams: SearchParams
       <DataTableProvider>
         <AdminUsersTabs
           usersContent={<UsersTable initialParams={searchParams} />}
-          invitationsContent={<InvitationsPanel initialParams={searchParams} />}
+          invitationsContent={<InvitationsTable initialParams={searchParams} />}
           invitationsEnabled={INVITATIONS_ENABLED}
         />
       </DataTableProvider>
