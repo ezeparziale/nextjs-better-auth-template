@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { siteName } from "@/lib/site"
 
 export default function Logo({ disableName = false }: { disableName?: boolean }) {
   return (
@@ -20,7 +21,7 @@ export default function Logo({ disableName = false }: { disableName?: boolean })
             </svg>
           </div>
           {!disableName && (
-            <span className="text-xl font-bold tracking-tight">Nog</span>
+            <span className="text-xl font-bold tracking-tight">{siteName}</span>
           )}
         </div>
       </Link>
