@@ -20,6 +20,16 @@ import type { Invitation } from "./types"
 
 const INVITATION_STATUSES = ["pending", "accepted", "revoked", "expired"] as const
 
+const INVITATION_SORT_FIELDS = [
+  "email",
+  "status",
+  "effectiveStatus",
+  "invitedAt",
+  "expiresAt",
+  "invitedBy",
+  "acceptedAt",
+] as const
+
 export type InvitationPluginOptions = {
   expiresInDays?: number
 }
@@ -298,9 +308,13 @@ export const invitationPlugin = (options?: InvitationPluginOptions) => {
               .transform((val) => parseInt(val, 10))
               .or(z.number())
               .optional(),
-            sortBy: z.string().optional().meta({
-              description: "The field to sort by.",
-            }),
+            sortBy: z
+              .enum(INVITATION_SORT_FIELDS)
+              .optional()
+              .default("invitedAt")
+              .meta({
+                description: "The field to sort by.",
+              }),
             sortDirection: z.enum(["asc", "desc"]).optional().default("desc").meta({
               description: "The direction to sort by.",
             }),
@@ -364,15 +378,8 @@ export const invitationPlugin = (options?: InvitationPluginOptions) => {
           }))
 
           // Adapter sortBy can't order by @map'd fields (camelCase columns).
-          // Sort in JS instead using a whitelist of sortable fields.
-          const sortField = (ctx.query.sortBy ?? "invitedAt") as
-            | "email"
-            | "status"
-            | "effectiveStatus"
-            | "invitedAt"
-            | "expiresAt"
-            | "invitedBy"
-            | "acceptedAt"
+          // Sort in JS instead using the validated sortBy field.
+          const sortField = ctx.query.sortBy ?? "invitedAt"
           const sortDirection = ctx.query.sortDirection === "asc" ? 1 : -1
 
           withStatus.sort((a, b) => {

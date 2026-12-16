@@ -294,6 +294,17 @@ describe("invitation-plugin", () => {
         expect(paged.offset).toBe(0)
       })
     })
+
+    it("rejects an unknown sortBy", async () => {
+      await runAsAdmin(edgeCtx, async (headers) => {
+        await expect(
+          edgeApi.invitationList({
+            query: { sortBy: "token" },
+            headers,
+          }),
+        ).rejects.toMatchObject({ statusCode: 400 })
+      })
+    })
   })
 
   describe("invitation.list sort by effectiveStatus", () => {

@@ -19,16 +19,21 @@ type ListInvitationsQuery = NonNullable<
 >["query"]
 
 type InvitationStatus = NonNullable<ListInvitationsQuery["status"]>
+type InvitationSortField = NonNullable<ListInvitationsQuery["sortBy"]>
 
 const RESERVED_PARAMS = ["tab"]
 
-const SORTABLE_COLUMNS = [
+const SORTABLE_COLUMNS: InvitationSortField[] = [
   "email",
   "effectiveStatus",
   "invitedAt",
   "expiresAt",
   "invitedBy",
 ]
+
+function isInvitationSortField(value: string): value is InvitationSortField {
+  return (SORTABLE_COLUMNS as string[]).includes(value)
+}
 
 const FILTERS: TableFilter[] = [
   {
@@ -63,7 +68,7 @@ export default function InvitationsTable({
         queryParams.searchValue = search
       }
 
-      if (sorting.length > 0) {
+      if (sorting.length > 0 && isInvitationSortField(sorting[0].id)) {
         queryParams.sortBy = sorting[0].id
         queryParams.sortDirection = sorting[0].desc ? "desc" : "asc"
       }
