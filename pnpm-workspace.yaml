@@ -19,6 +19,8 @@ minimumReleaseAgeExclude:
   - "@next/swc-win32-x64-msvc@16.5.2"
   - eslint-config-next@16.5.2
   - next@16.5.2
+  - react-email@6.11.21
+  - "@react-email/ui@6.11.21"
 overrides:
   "@vitest/mocker@>=5.0.0-beta.1 <5.0.3": ^5.0.3
   brace-expansion@<1.1.21: ^1.1.21

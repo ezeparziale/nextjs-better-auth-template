@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "emails:dev": "email dev --dir src/lib/email --port 3001",
     "build": "next build",
     "start": "next start",
     "preview": "next build && next start",
@@ -51,7 +52,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-easy-crop": "6.2.3",
-    "react-email": "6.9.1",
+    "react-email": "6.11.21",
     "react-hook-form": "7.84.0",
     "react-qr-code": "2.2.0",
     "recharts": "3.10.1",
@@ -65,7 +66,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "3.3.6",
     "@ianvs/prettier-plugin-sort-imports": "4.7.1",
-    "@react-email/ui": "6.9.1",
+    "@react-email/ui": "6.11.21",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "26.6.12",
     "@types/nodemailer": "8.0.1",
