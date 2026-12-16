@@ -12,6 +12,7 @@ import {
   Tailwind,
   Text,
 } from "react-email"
+import { siteName, siteUrl } from "../site"
 
 interface PasswordChangedEmailProps {
   userEmail: string
@@ -24,7 +25,7 @@ interface PasswordChangedEmailProps {
   ipAddress: string
 }
 
-export function PasswordChangedEmail({
+export default function PasswordChangedEmail({
   userEmail,
   timestamp,
   secureAccountLink,
@@ -101,6 +102,13 @@ export function PasswordChangedEmail({
   )
 }
 
-export function reactPasswordChangedEmail(props: PasswordChangedEmailProps) {
-  return <PasswordChangedEmail {...props} />
-}
+PasswordChangedEmail.PreviewProps = {
+  appName: siteName,
+  userEmail: "user@nog.test",
+  timestamp: "2026-01-01T00:00:00.000Z",
+  secureAccountLink: `${siteUrl}/forgot-password`,
+  browser: "Chrome",
+  os: "macOS",
+  location: "Local",
+  ipAddress: "127.0.0.1",
+} as PasswordChangedEmailProps

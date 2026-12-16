@@ -12,17 +12,20 @@ import {
   Tailwind,
   Text,
 } from "react-email"
+import { siteName, siteUrl } from "../site"
 
 interface ResetPasswordEmailProps {
+  appName: string
   name?: string
   resetLink?: string
 }
 
-export function ResetPasswordEmail({
+export default function ResetPasswordEmail({
+  appName,
   name = "there",
   resetLink = "https://example.com/reset",
 }: ResetPasswordEmailProps) {
-  const previewText = `Reset your Nog password`
+  const previewText = `Reset your ${appName} password`
 
   return (
     <Html>
@@ -32,12 +35,12 @@ export function ResetPasswordEmail({
         <Body className="mx-auto my-auto bg-white px-2 font-sans">
           <Container className="mx-auto my-10 max-w-116.25 rounded border border-solid border-gray-200 p-5">
             <Heading className="mx-0 my-7 p-0 text-center text-2xl font-normal text-black">
-              Reset your <strong>Nog</strong> password
+              Reset your <strong>{appName}</strong> password
             </Heading>
             <Text className="text-sm leading-6 text-black">Hello {name},</Text>
             <Text className="text-sm leading-6 text-black">
-              We received a request to reset your password for your Nog account. If you
-              didn&apos;t make this request, you can safely ignore this email.
+              We received a request to reset your password for your {appName} account.
+              If you didn&apos;t make this request, you can safely ignore this email.
             </Text>
             <Section className="my-8 text-center">
               <Button
@@ -65,6 +68,8 @@ export function ResetPasswordEmail({
   )
 }
 
-export function reactResetPasswordEmail(props: ResetPasswordEmailProps) {
-  return <ResetPasswordEmail {...props} />
-}
+ResetPasswordEmail.PreviewProps = {
+  appName: siteName,
+  name: "there",
+  resetLink: `${siteUrl}/reset-password?token=preview-token`,
+} as ResetPasswordEmailProps

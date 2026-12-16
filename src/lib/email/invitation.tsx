@@ -10,15 +10,16 @@ import {
   Tailwind,
   Text,
 } from "react-email"
+import { siteName, siteUrl } from "../site"
 
 interface InvitationEmailProps {
-  appName?: string
+  appName: string
   acceptUrl?: string
   expiresInDays?: number
 }
 
-export function InvitationEmail({
-  appName = "Your app",
+export default function InvitationEmail({
+  appName,
   acceptUrl = "https://example.com/signup",
   expiresInDays = 30,
 }: InvitationEmailProps) {
@@ -65,6 +66,8 @@ export function InvitationEmail({
   )
 }
 
-export function reactInvitationEmail(props: InvitationEmailProps) {
-  return <InvitationEmail {...props} />
-}
+InvitationEmail.PreviewProps = {
+  appName: siteName,
+  acceptUrl: `${siteUrl}/signup?invitation=preview-token`,
+  expiresInDays: 30,
+} as InvitationEmailProps

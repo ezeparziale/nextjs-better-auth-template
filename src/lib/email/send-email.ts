@@ -14,12 +14,13 @@ import SMTPTransport from "nodemailer/lib/smtp-transport"
 import { render } from "react-email"
 import { User as CustomUser } from "../auth/auth"
 import { parseUserAgent } from "../parse-user-agent"
-import { reactInvitationEmail } from "./invitation"
-import { NewLoginEmail } from "./new-login"
-import { reactPasswordChangedEmail } from "./password-changed"
-import { reactResetPasswordEmail } from "./reset-password"
-import { reactVerifyEmail } from "./verify-email"
-import { reactWelcomeEmail } from "./welcome"
+import { emailConfig } from "./config"
+import InvitationEmail from "./invitation"
+import NewLoginEmail from "./new-login"
+import PasswordChangedEmail from "./password-changed"
+import ResetPasswordEmail from "./reset-password"
+import VerifyEmail from "./verify-email"
+import WelcomeEmail from "./welcome"
 
 export async function sendMail(to: string, subject: string, html: string) {
   const transporter = nodemailer.createTransport({
@@ -36,7 +37,7 @@ export async function sendMail(to: string, subject: string, html: string) {
   } as SMTPTransport.Options)
 
   const mailOptions = {
-    from: process.env.MAIL_USERNAME,
+    from: emailConfig.from,
     to,
     subject,
     html,
@@ -59,9 +60,15 @@ type ExtendedMiddlewareContext = MiddlewareContext<
 >
 
 export async function sendWelcomeEmail(user: User) {
-  const loginLink = `${process.env.BETTER_AUTH_URL}/login`
-  const html = await render(reactWelcomeEmail({ name: user.name, loginLink }))
-  await sendMail(user.email, "Welcome to Nog", html)
+  const loginLink = `${emailConfig.baseUrl}/login`
+  const html = await render(
+    WelcomeEmail({
+      appName: emailConfig.appName,
+      name: user.name,
+      loginLink,
+    }),
+  )
+  await sendMail(user.email, emailConfig.subjects.welcome, html)
 }
 
 export async function sendPasswordChangedEmail(
@@ -116,11 +123,11 @@ export async function sendPasswordChangedEmail(
   })
 
   const html = await render(
-    reactPasswordChangedEmail({
+    PasswordChangedEmail({
       userEmail,
       timestamp: new Date().toISOString(),
-      secureAccountLink: `${process.env.BETTER_AUTH_URL}/forgot-password`,
-      appName: "Nog",
+      secureAccountLink: `${emailConfig.baseUrl}/forgot-password`,
+      appName: emailConfig.appName,
       browser: parsedUA.browser,
       os: parsedUA.os,
       location: parsedUA.location,
@@ -128,7 +135,7 @@ export async function sendPasswordChangedEmail(
     }),
   )
 
-  await sendMail(userEmail, "Password changed", html)
+  await sendMail(userEmail, emailConfig.subjects.passwordChanged, html)
 }
 export async function sendNewLoginEmail(ctx: ExtendedMiddlewareContext) {
   const session = ctx.context.newSession?.session
@@ -148,44 +155,56 @@ export async function sendNewLoginEmail(ctx: ExtendedMiddlewareContext) {
 
     const html = await render(
       NewLoginEmail({
+        appName: emailConfig.appName,
         name: user.name,
         browser,
         os,
         location,
         ipAddress,
         timestamp: new Date().toISOString(),
-        secureAccountLink: `${process.env.BETTER_AUTH_URL}/settings/sessions`,
+        secureAccountLink: `${emailConfig.baseUrl}/settings/sessions`,
       }),
     )
-    await sendMail(user.email, "New login detected", html)
+    await sendMail(user.email, emailConfig.subjects.newLogin, html)
   }
 }
 
 export async function sendVerificationEmail(user: User, token: string) {
-  const verifyLink = `${process.env.BETTER_AUTH_URL}/verify-email?token=${token}`
-  const html = await render(reactVerifyEmail({ name: user.name, verifyLink }))
-  await sendMail(user.email, "Verify your email", html)
+  const verifyLink = `${emailConfig.baseUrl}/verify-email?token=${token}`
+  const html = await render(
+    VerifyEmail({
+      appName: emailConfig.appName,
+      name: user.name,
+      verifyLink,
+    }),
+  )
+  await sendMail(user.email, emailConfig.subjects.verifyEmail, html)
 }
 
 export async function sendResetPasswordEmail(user: User, token: string) {
-  const resetLink = `${process.env.BETTER_AUTH_URL}/reset-password?token=${token}`
-  const html = await render(reactResetPasswordEmail({ name: user.name, resetLink }))
-  await sendMail(user.email, "Reset your password", html)
+  const resetLink = `${emailConfig.baseUrl}/reset-password?token=${token}`
+  const html = await render(
+    ResetPasswordEmail({
+      appName: emailConfig.appName,
+      name: user.name,
+      resetLink,
+    }),
+  )
+  await sendMail(user.email, emailConfig.subjects.resetPassword, html)
 }
 
 export async function sendInvitationEmail(params: {
   to: string
   token: string
-  appName?: string
   expiresInDays?: number
 }) {
-  const acceptUrl = `${process.env.BETTER_AUTH_URL}/signup?invitation=${params.token}`
+  const acceptUrl = `${emailConfig.baseUrl}/signup?invitation=${params.token}`
   const html = await render(
-    reactInvitationEmail({
-      appName: params.appName ?? "Your app",
+    InvitationEmail({
+      appName: emailConfig.appName,
       acceptUrl,
       expiresInDays: params.expiresInDays ?? 30,
     }),
   )
-  await sendMail(params.to, "Your invitation", html)
+  await sendMail(params.to, emailConfig.subjects.invitation, html)
 }

@@ -12,17 +12,20 @@ import {
   Tailwind,
   Text,
 } from "react-email"
+import { siteName, siteUrl } from "../site"
 
 interface VerifyEmailProps {
+  appName: string
   name?: string
   verifyLink?: string
 }
 
-export function VerifyEmail({
+export default function VerifyEmail({
+  appName,
   name = "there",
   verifyLink = "https://example.com/verify",
 }: VerifyEmailProps) {
-  const previewText = `Verify your Nog email address`
+  const previewText = `Verify your ${appName} email address`
 
   return (
     <Html>
@@ -32,12 +35,13 @@ export function VerifyEmail({
         <Body className="mx-auto my-auto bg-white px-2 font-sans">
           <Container className="mx-auto my-10 max-w-[465px] rounded border border-solid border-gray-200 p-5">
             <Heading className="mx-0 my-7 p-0 text-center text-2xl font-normal text-black">
-              Verify your <strong>Nog</strong> email
+              Verify your <strong>{appName}</strong> email
             </Heading>
             <Text className="text-sm leading-6 text-black">Hello {name},</Text>
             <Text className="text-sm leading-6 text-black">
-              Thanks for starting the registration process with Nog. Please click the
-              button below to verify your email address and complete your account setup.
+              Thanks for starting the registration process with {appName}. Please click
+              the button below to verify your email address and complete your account
+              setup.
             </Text>
             <Section className="my-8 text-center">
               <Button
@@ -55,8 +59,8 @@ export function VerifyEmail({
             </Text>
             <Hr className="mx-0 my-6 w-full border border-solid border-gray-200" />
             <Text className="text-xs leading-6 text-gray-600">
-              If you didn&apos;t create an account with Nog, you can safely ignore this
-              email. This verification link will expire in 24 hours.
+              If you didn&apos;t create an account with {appName}, you can safely ignore
+              this email. This verification link will expire in 24 hours.
             </Text>
           </Container>
         </Body>
@@ -65,6 +69,8 @@ export function VerifyEmail({
   )
 }
 
-export function reactVerifyEmail(props: VerifyEmailProps) {
-  return <VerifyEmail {...props} />
-}
+VerifyEmail.PreviewProps = {
+  appName: siteName,
+  name: "there",
+  verifyLink: `${siteUrl}/verify-email?token=preview-token`,
+} as VerifyEmailProps

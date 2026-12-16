@@ -12,8 +12,10 @@ import {
   Tailwind,
   Text,
 } from "react-email"
+import { siteName, siteUrl } from "../site"
 
 interface NewLoginEmailProps {
+  appName: string
   name: string
   browser: string
   os: string
@@ -23,7 +25,8 @@ interface NewLoginEmailProps {
   secureAccountLink: string
 }
 
-export function NewLoginEmail({
+export default function NewLoginEmail({
+  appName,
   name,
   browser,
   os,
@@ -32,7 +35,7 @@ export function NewLoginEmail({
   timestamp,
   secureAccountLink,
 }: NewLoginEmailProps) {
-  const previewText = `New login detected on your Nog account`
+  const previewText = `New login detected on your ${appName} account`
 
   return (
     <Html>
@@ -42,12 +45,12 @@ export function NewLoginEmail({
         <Body className="mx-auto my-auto bg-white px-2 font-sans">
           <Container className="mx-auto my-10 max-w-116.25 rounded border border-solid border-gray-200 p-5">
             <Heading className="mx-0 my-7 p-0 text-center text-2xl font-normal text-black">
-              New login detected on your <strong>Nog</strong> account
+              New login detected on your <strong>{appName}</strong> account
             </Heading>
             <Text className="text-sm leading-6 text-black">Hello {name},</Text>
             <Text className="text-sm leading-6 text-black">
-              We detected a new login to your Nog account. If this was you, you can
-              safely ignore this email.
+              We detected a new login to your {appName} account. If this was you, you
+              can safely ignore this email.
             </Text>
             <Section className="my-6 rounded-md bg-gray-50 p-4">
               <Text className="m-0 mb-2 text-xs font-semibold text-gray-700">
@@ -99,6 +102,13 @@ export function NewLoginEmail({
   )
 }
 
-export function reactNewLoginEmail(props: NewLoginEmailProps) {
-  return <NewLoginEmail {...props} />
-}
+NewLoginEmail.PreviewProps = {
+  appName: siteName,
+  name: "there",
+  browser: "Chrome",
+  os: "macOS",
+  location: "Local",
+  ipAddress: "127.0.0.1",
+  timestamp: "2026-01-01T00:00:00.000Z",
+  secureAccountLink: `${siteUrl}/settings/sessions`,
+} as NewLoginEmailProps
