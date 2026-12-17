@@ -153,6 +153,9 @@ export const auth = betterAuth({
     sendVerificationEmail: async ({ user, token }) => {
       await sendVerificationEmail(user, token)
     },
+    afterEmailVerification: async (user) => {
+      await sendWelcomeEmail(user)
+    },
     autoSignInAfterVerification: true,
     sendOnSignUp: true,
   },
@@ -253,7 +256,9 @@ export const auth = betterAuth({
           }
         },
         after: async (user) => {
-          await sendWelcomeEmail(user)
+          if (user.emailVerified) {
+            await sendWelcomeEmail(user)
+          }
         },
       },
       update: {
@@ -270,6 +275,15 @@ export const auth = betterAuth({
             data: {
               ...user,
             },
+          }
+        },
+        after: async (user, ctx) => {
+          if (
+            ctx?.path === "/admin/update-user" &&
+            ctx.body?.data?.emailVerified === true &&
+            user.emailVerified
+          ) {
+            await sendWelcomeEmail(user)
           }
         },
       },
