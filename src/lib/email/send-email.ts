@@ -11,18 +11,23 @@ import {
 } from "better-auth"
 import nodemailer from "nodemailer"
 import SMTPTransport from "nodemailer/lib/smtp-transport"
-import { render } from "react-email"
 import { User as CustomUser } from "../auth/auth"
 import { parseUserAgent } from "../parse-user-agent"
 import { emailConfig } from "./config"
 import InvitationEmail from "./invitation"
 import NewLoginEmail from "./new-login"
 import PasswordChangedEmail from "./password-changed"
+import { renderEmail } from "./render"
 import ResetPasswordEmail from "./reset-password"
 import VerifyEmail from "./verify-email"
 import WelcomeEmail from "./welcome"
 
-export async function sendMail(to: string, subject: string, html: string) {
+export async function sendMail(
+  to: string,
+  subject: string,
+  html: string,
+  text: string,
+) {
   const transporter = nodemailer.createTransport({
     host: process.env.MAIL_SERVER,
     port: process.env.MAIL_PORT,
@@ -41,6 +46,7 @@ export async function sendMail(to: string, subject: string, html: string) {
     to,
     subject,
     html,
+    text,
   }
 
   try {
@@ -61,14 +67,14 @@ type ExtendedMiddlewareContext = MiddlewareContext<
 
 export async function sendWelcomeEmail(user: User) {
   const loginLink = `${emailConfig.baseUrl}/login`
-  const html = await render(
+  const { html, text } = await renderEmail(
     WelcomeEmail({
       appName: emailConfig.appName,
       name: user.name,
       loginLink,
     }),
   )
-  await sendMail(user.email, emailConfig.subjects.welcome, html)
+  await sendMail(user.email, emailConfig.subjects.welcome, html, text)
 }
 
 export async function sendPasswordChangedEmail(
@@ -122,7 +128,7 @@ export async function sendPasswordChangedEmail(
     userAgent,
   })
 
-  const html = await render(
+  const { html, text } = await renderEmail(
     PasswordChangedEmail({
       userEmail,
       timestamp: new Date().toISOString(),
@@ -135,7 +141,7 @@ export async function sendPasswordChangedEmail(
     }),
   )
 
-  await sendMail(userEmail, emailConfig.subjects.passwordChanged, html)
+  await sendMail(userEmail, emailConfig.subjects.passwordChanged, html, text)
 }
 export async function sendNewLoginEmail(ctx: ExtendedMiddlewareContext) {
   const session = ctx.context.newSession?.session
@@ -153,7 +159,7 @@ export async function sendNewLoginEmail(ctx: ExtendedMiddlewareContext) {
 
     const { browser, os, location, ipAddress } = await parseUserAgent(session)
 
-    const html = await render(
+    const { html, text } = await renderEmail(
       NewLoginEmail({
         appName: emailConfig.appName,
         name: user.name,
@@ -165,32 +171,32 @@ export async function sendNewLoginEmail(ctx: ExtendedMiddlewareContext) {
         secureAccountLink: `${emailConfig.baseUrl}/settings/sessions`,
       }),
     )
-    await sendMail(user.email, emailConfig.subjects.newLogin, html)
+    await sendMail(user.email, emailConfig.subjects.newLogin, html, text)
   }
 }
 
 export async function sendVerificationEmail(user: User, token: string) {
   const verifyLink = `${emailConfig.baseUrl}/verify-email?token=${token}`
-  const html = await render(
+  const { html, text } = await renderEmail(
     VerifyEmail({
       appName: emailConfig.appName,
       name: user.name,
       verifyLink,
     }),
   )
-  await sendMail(user.email, emailConfig.subjects.verifyEmail, html)
+  await sendMail(user.email, emailConfig.subjects.verifyEmail, html, text)
 }
 
 export async function sendResetPasswordEmail(user: User, token: string) {
   const resetLink = `${emailConfig.baseUrl}/reset-password?token=${token}`
-  const html = await render(
+  const { html, text } = await renderEmail(
     ResetPasswordEmail({
       appName: emailConfig.appName,
       name: user.name,
       resetLink,
     }),
   )
-  await sendMail(user.email, emailConfig.subjects.resetPassword, html)
+  await sendMail(user.email, emailConfig.subjects.resetPassword, html, text)
 }
 
 export async function sendInvitationEmail(params: {
@@ -199,12 +205,12 @@ export async function sendInvitationEmail(params: {
   expiresInDays?: number
 }) {
   const acceptUrl = `${emailConfig.baseUrl}/signup?invitation=${params.token}`
-  const html = await render(
+  const { html, text } = await renderEmail(
     InvitationEmail({
       appName: emailConfig.appName,
       acceptUrl,
       expiresInDays: params.expiresInDays ?? 30,
     }),
   )
-  await sendMail(params.to, emailConfig.subjects.invitation, html)
+  await sendMail(params.to, emailConfig.subjects.invitation, html, text)
 }
