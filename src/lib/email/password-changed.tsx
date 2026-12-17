@@ -1,16 +1,21 @@
-import { Section, Text } from "react-email"
+import { Text } from "react-email"
 import { siteName, siteUrl } from "../site"
-import { EmailButton, EmailFallbackLink, EmailLayout } from "./components"
+import {
+  EmailButton,
+  EmailFallbackLink,
+  EmailLayout,
+  EmailSecurityDetails,
+} from "./components"
 
 interface PasswordChangedEmailProps {
   userEmail: string
-  timestamp: string
+  timestamp?: string | null
   secureAccountLink: string
   appName: string
-  browser: string
-  os: string
-  location: string
-  ipAddress: string
+  browser?: string | null
+  os?: string | null
+  location?: string | null
+  ipAddress?: string | null
 }
 
 export default function PasswordChangedEmail({
@@ -26,39 +31,27 @@ export default function PasswordChangedEmail({
   return (
     <EmailLayout
       appName={appName}
-      previewText="Your password has been changed"
+      previewText={`Your ${appName} password was changed`}
       heading={
         <>
-          Password changed on your <strong>{appName}</strong> account
+          Your <strong>{appName}</strong> password was changed
         </>
       }
       footer="This is an automated security alert. If you don't recognize this activity, please secure your account immediately."
     >
       <Text className="text-sm leading-6 text-black">
         The password for your {appName} account (
-        <span className="font-semibold text-black">{userEmail}</span>) has been changed
+        <span className="font-semibold text-black">{userEmail}</span>) was changed
         successfully.
       </Text>
-      <Section className="my-6 rounded-md bg-gray-50 p-4">
-        <Text className="m-0 mb-2 text-xs font-semibold text-gray-700">
-          Change Details:
-        </Text>
-        <Text className="m-0 mb-1 text-sm text-gray-800">
-          <strong>Browser:</strong> {browser}
-        </Text>
-        <Text className="m-0 mb-1 text-sm text-gray-800">
-          <strong>Operating System:</strong> {os}
-        </Text>
-        <Text className="m-0 mb-1 text-sm text-gray-800">
-          <strong>Location:</strong> {location}
-        </Text>
-        <Text className="m-0 mb-1 text-sm text-gray-800">
-          <strong>IP Address:</strong> {ipAddress}
-        </Text>
-        <Text className="m-0 text-sm text-gray-800">
-          <strong>Time:</strong> {timestamp}
-        </Text>
-      </Section>
+      <EmailSecurityDetails
+        title="Change details"
+        browser={browser}
+        os={os}
+        location={location}
+        ipAddress={ipAddress}
+        timestamp={timestamp}
+      />
       <Text className="text-sm leading-6 text-black">
         If you made this change, you can safely ignore this email. Your account is
         secure.

@@ -16,10 +16,10 @@ export default function WelcomeEmail({
   return (
     <EmailLayout
       appName={appName}
-      previewText={`Welcome to ${appName}!`}
+      previewText={`Welcome to ${appName}`}
       heading={
         <>
-          Welcome to <strong>{appName}</strong>!
+          Welcome to <strong>{appName}</strong>
         </>
       }
       footer={
@@ -30,10 +30,10 @@ export default function WelcomeEmail({
     >
       <Text className="text-sm leading-6 text-black">Hello {name},</Text>
       <Text className="text-sm leading-6 text-black">
-        Thank you for joining {appName}! We&apos;re excited to have you on board. Your
+        Thank you for joining {appName}. We&apos;re excited to have you on board. Your
         account has been successfully created and you&apos;re ready to get started.
       </Text>
-      <EmailButton href={loginLink}>Get Started</EmailButton>
+      <EmailButton href={loginLink}>Get started</EmailButton>
       <EmailFallbackLink url={loginLink} />
     </EmailLayout>
   )

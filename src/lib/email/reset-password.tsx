@@ -34,7 +34,7 @@ export default function ResetPasswordEmail({
         We received a request to reset your password for your {appName} account. If you
         didn&apos;t make this request, you can safely ignore this email.
       </Text>
-      <EmailButton href={resetLink}>Reset Password</EmailButton>
+      <EmailButton href={resetLink}>Reset password</EmailButton>
       <EmailFallbackLink url={resetLink} />
     </EmailLayout>
   )

@@ -15,6 +15,7 @@ import {
   Text,
 } from "react-email"
 import { siteUrl } from "../site"
+import { formatEmailDateTime } from "./format"
 
 const isEmailPreview = Boolean(process.env.REACT_EMAIL_INTERNAL_PREVIEW_SERVER_LOCATION)
 
@@ -105,5 +106,62 @@ export function EmailFallbackLink({ url }: { url: string }) {
         {url}
       </Link>
     </Text>
+  )
+}
+
+function normalizeDetailValue(value: string | null | undefined): string | null {
+  const normalized = value?.trim()
+  if (!normalized) return null
+
+  if (/^(?:unknown(?:\s+(?:browser|os))?|n\/a|not available)$/i.test(normalized)) {
+    return null
+  }
+
+  return normalized
+}
+
+interface EmailSecurityDetailsProps {
+  title: string
+  browser?: string | null
+  os?: string | null
+  location?: string | null
+  ipAddress?: string | null
+  timestamp?: string | Date | null
+}
+
+export function EmailSecurityDetails({
+  title,
+  browser,
+  os,
+  location,
+  ipAddress,
+  timestamp,
+}: EmailSecurityDetailsProps) {
+  const rows = [
+    { label: "Browser", value: normalizeDetailValue(browser) },
+    { label: "Operating System", value: normalizeDetailValue(os) },
+    { label: "Location", value: normalizeDetailValue(location) },
+    { label: "IP Address", value: normalizeDetailValue(ipAddress) },
+    { label: "Time", value: formatEmailDateTime(timestamp) },
+  ].filter((row): row is { label: string; value: string } => Boolean(row.value))
+
+  if (rows.length === 0) return null
+
+  return (
+    <Section className="my-6 rounded-md bg-gray-50 p-4">
+      <Text className="m-0 mb-2 text-xs font-semibold text-gray-700">{title}</Text>
+      {rows.map((row, index) => (
+        <Text
+          key={row.label}
+          className={
+            index === rows.length - 1
+              ? "m-0 text-sm text-gray-800"
+              : "m-0 mb-1 text-sm text-gray-800"
+          }
+        >
+          <strong>{row.label}:</strong> {row.value}
+        </Text>
+      ))}
+    </Section>
   )
 }

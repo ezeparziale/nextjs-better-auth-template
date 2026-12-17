@@ -17,7 +17,11 @@ export default function InvitationEmail({
     <EmailLayout
       appName={appName}
       previewText={`Your invitation to join ${appName}`}
-      heading="Your invitation"
+      heading={
+        <>
+          Your invitation to join <strong>{appName}</strong>
+        </>
+      }
       footer={
         <>
           You&apos;re receiving this email because you were invited to join {appName}.
@@ -25,7 +29,7 @@ export default function InvitationEmail({
       }
     >
       <Text className="text-sm leading-6 text-black">
-        You are invited to join {appName}.
+        You have been invited to join {appName}.
       </Text>
       <Text className="text-sm leading-6 text-gray-500">
         This invitation will expire in {expiresInDays} days.

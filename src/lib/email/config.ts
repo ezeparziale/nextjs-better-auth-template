@@ -6,10 +6,10 @@ export const emailConfig = {
   from: process.env.MAIL_USERNAME,
   subjects: {
     welcome: `Welcome to ${siteName}`,
-    verifyEmail: "Verify your email",
-    resetPassword: "Reset your password",
-    passwordChanged: "Password changed",
-    newLogin: "New login detected",
-    invitation: "Your invitation",
+    verifyEmail: `Verify your ${siteName} email`,
+    resetPassword: `Reset your ${siteName} password`,
+    passwordChanged: `Your ${siteName} password was changed`,
+    newLogin: `New login to your ${siteName} account`,
+    invitation: `You're invited to join ${siteName}`,
   },
 } as const

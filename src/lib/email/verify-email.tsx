@@ -34,7 +34,7 @@ export default function VerifyEmail({
         Thanks for starting the registration process with {appName}. Please click the
         button below to verify your email address and complete your account setup.
       </Text>
-      <EmailButton href={verifyLink}>Verify Email Address</EmailButton>
+      <EmailButton href={verifyLink}>Verify email address</EmailButton>
       <EmailFallbackLink url={verifyLink} />
     </EmailLayout>
   )
