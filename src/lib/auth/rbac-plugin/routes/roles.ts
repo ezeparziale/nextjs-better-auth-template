@@ -179,7 +179,7 @@ export const rbacListRoles = <O extends RBACPluginOptions>(options: O) => {
               name: "sortBy",
               in: "query",
               description:
-                "The role field to sort by. Allowed: id, name, key, isActive, createdAt, updatedAt, createdBy, updatedBy.",
+                "The role field to sort by. Allowed: id, name, key, isActive, isSystem, assignOnJoin, createdAt, updatedAt, createdBy, updatedBy.",
               schema: {
                 type: "string",
                 enum: [
@@ -187,6 +187,8 @@ export const rbacListRoles = <O extends RBACPluginOptions>(options: O) => {
                   "name",
                   "key",
                   "isActive",
+                  "isSystem",
+                  "assignOnJoin",
                   "createdAt",
                   "updatedAt",
                   "createdBy",
@@ -198,6 +200,8 @@ export const rbacListRoles = <O extends RBACPluginOptions>(options: O) => {
                 name: { value: "name" },
                 key: { value: "key" },
                 isActive: { value: "isActive" },
+                isSystem: { value: "isSystem" },
+                assignOnJoin: { value: "assignOnJoin" },
                 createdAt: { value: "createdAt" },
                 updatedAt: { value: "updatedAt" },
                 createdBy: { value: "createdBy" },
@@ -2395,7 +2399,7 @@ export const rbacGetRolesOptions = <O extends RBACPluginOptions>(options: O) => 
               name: "sortBy",
               in: "query",
               description:
-                "The role field to sort by. Allowed: id, name, key, isActive, createdAt, updatedAt, createdBy, updatedBy.",
+                "The role field to sort by. Allowed: id, name, key, isActive, isSystem, assignOnJoin, createdAt, updatedAt, createdBy, updatedBy.",
               schema: {
                 type: "string",
                 enum: [
@@ -2403,6 +2407,8 @@ export const rbacGetRolesOptions = <O extends RBACPluginOptions>(options: O) => 
                   "name",
                   "key",
                   "isActive",
+                  "isSystem",
+                  "assignOnJoin",
                   "createdAt",
                   "updatedAt",
                   "createdBy",
@@ -2412,6 +2418,8 @@ export const rbacGetRolesOptions = <O extends RBACPluginOptions>(options: O) => 
               examples: {
                 name: { value: "name" },
                 key: { value: "key" },
+                isSystem: { value: "isSystem" },
+                assignOnJoin: { value: "assignOnJoin" },
                 createdAt: { value: "createdAt" },
               },
             },
@@ -2611,7 +2619,7 @@ export const rbacGetRolesOptions = <O extends RBACPluginOptions>(options: O) => 
           model: "role",
           where: where.length ? where : undefined,
           limit,
-          select: ["id", "name", "key", "isSystem"],
+          select: ["id", "name", "key", "isSystem", "assignOnJoin"],
           sortBy: {
             field: ctx.query?.sortBy || "name",
             direction: ctx.query?.sortDirection || "asc",
@@ -2764,7 +2772,7 @@ export const rbacGetRolePermissions = <O extends RBACPluginOptions>(options: O) 
               name: "sortBy",
               in: "query",
               description:
-                "The permission field to sort by. Allowed: id, name, key, isActive, createdAt, updatedAt, createdBy, updatedBy.",
+                "The permission field to sort by. Allowed: id, name, key, isActive, isSystem, createdAt, updatedAt, createdBy, updatedBy.",
               schema: {
                 type: "string",
                 enum: [
@@ -2772,6 +2780,7 @@ export const rbacGetRolePermissions = <O extends RBACPluginOptions>(options: O) 
                   "name",
                   "key",
                   "isActive",
+                  "isSystem",
                   "createdAt",
                   "updatedAt",
                   "createdBy",
@@ -2783,6 +2792,7 @@ export const rbacGetRolePermissions = <O extends RBACPluginOptions>(options: O) 
                 name: { value: "name" },
                 key: { value: "key" },
                 isActive: { value: "isActive" },
+                isSystem: { value: "isSystem" },
                 createdAt: { value: "createdAt" },
                 updatedAt: { value: "updatedAt" },
                 createdBy: { value: "createdBy" },

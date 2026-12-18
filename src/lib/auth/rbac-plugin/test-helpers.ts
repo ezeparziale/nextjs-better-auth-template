@@ -445,6 +445,7 @@ export async function seedPermission(
     name: string
     description: string
     isActive: boolean
+    isSystem: boolean
   }> = {},
 ): Promise<{ id: string }> {
   return ctx.db.create<Record<string, unknown>, { id: string }>({
@@ -454,6 +455,7 @@ export async function seedPermission(
       key,
       description: overrides.description ?? `Permission ${key}`,
       isActive: overrides.isActive ?? true,
+      isSystem: overrides.isSystem ?? false,
     },
   })
 }
