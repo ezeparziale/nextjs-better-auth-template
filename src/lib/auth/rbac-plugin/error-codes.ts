@@ -9,6 +9,8 @@ export const RBAC_ERROR_CODES = defineErrorCodes({
   CANNOT_DELETE_ASSIGNED_PERMISSION:
     "Cannot delete permission that is assigned to roles.",
   CANNOT_DELETE_ASSIGNED_ROLE: "Cannot delete role that is assigned to users.",
+  CANNOT_CLONE_SYSTEM_PERMISSION: "Cannot clone system permission.",
+  CANNOT_CLONE_SYSTEM_ROLE: "Cannot clone system role.",
   CANNOT_DELETE_SYSTEM_PERMISSION: "Cannot delete system permission.",
   CANNOT_DELETE_SYSTEM_ROLE: "Cannot delete system role.",
   CANNOT_MODIFY_SYSTEM_PERMISSION: "Cannot modify system permission.",

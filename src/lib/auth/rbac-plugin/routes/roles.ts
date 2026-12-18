@@ -1204,7 +1204,8 @@ export const rbacCloneRole = <O extends RBACPluginOptions>(options: O) => {
               },
             },
             400: {
-              description: "Role key already exists or the key is invalid",
+              description:
+                "Role key already exists, the key is invalid, or the source role is a system role",
               content: {
                 "application/json": {
                   schema: {
@@ -1217,6 +1218,7 @@ export const rbacCloneRole = <O extends RBACPluginOptions>(options: O) => {
                           "EMPTY_ROLE_KEY",
                           "INVALID_ROLE_KEY_LENGTH",
                           "INVALID_ROLE_KEY_FORMAT",
+                          "CANNOT_CLONE_SYSTEM_ROLE",
                         ],
                         description: "The error code.",
                         example: "ROLE_ALREADY_EXISTS",
@@ -1229,6 +1231,7 @@ export const rbacCloneRole = <O extends RBACPluginOptions>(options: O) => {
                           RBAC_ERROR_CODES.INVALID_ROLE_KEY_LENGTH.message,
                           options.roleKeyErrorMessage ??
                             RBAC_ERROR_CODES.INVALID_ROLE_KEY_FORMAT.message,
+                          RBAC_ERROR_CODES.CANNOT_CLONE_SYSTEM_ROLE.message,
                         ],
                         description:
                           "Human-readable error message. See `code` for the specific conflict/validation error.",
@@ -1242,6 +1245,13 @@ export const rbacCloneRole = <O extends RBACPluginOptions>(options: O) => {
                       value: {
                         code: "ROLE_ALREADY_EXISTS",
                         message: "Role with this key already exists.",
+                      },
+                    },
+                    cloneSystemRole: {
+                      summary: "Cannot clone system role.",
+                      value: {
+                        code: "CANNOT_CLONE_SYSTEM_ROLE",
+                        message: "Cannot clone system role.",
                       },
                     },
                     emptyRoleKey: {
@@ -1295,6 +1305,10 @@ export const rbacCloneRole = <O extends RBACPluginOptions>(options: O) => {
 
       if (!sourceRole) {
         throw APIError.from("NOT_FOUND", RBAC_ERROR_CODES.ROLE_NOT_FOUND)
+      }
+
+      if (sourceRole.isSystem) {
+        throw APIError.from("BAD_REQUEST", RBAC_ERROR_CODES.CANNOT_CLONE_SYSTEM_ROLE)
       }
 
       // Validate the new role key

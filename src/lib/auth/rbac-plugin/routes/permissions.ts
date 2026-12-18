@@ -1138,7 +1138,8 @@ export const rbacClonePermission = <O extends RBACPluginOptions>(options: O) => 
               },
             },
             400: {
-              description: "Permission key already exists or the key is invalid",
+              description:
+                "Permission key already exists, the key is invalid, or the source permission is a system permission",
               content: {
                 "application/json": {
                   schema: {
@@ -1151,6 +1152,7 @@ export const rbacClonePermission = <O extends RBACPluginOptions>(options: O) => 
                           "EMPTY_PERMISSION_KEY",
                           "INVALID_PERMISSION_KEY_LENGTH",
                           "INVALID_PERMISSION_KEY_FORMAT",
+                          "CANNOT_CLONE_SYSTEM_PERMISSION",
                         ],
                         description: "The error code.",
                         example: "PERMISSION_ALREADY_EXISTS",
@@ -1163,6 +1165,7 @@ export const rbacClonePermission = <O extends RBACPluginOptions>(options: O) => 
                           RBAC_ERROR_CODES.INVALID_PERMISSION_KEY_LENGTH.message,
                           options.permissionKeyErrorMessage ??
                             RBAC_ERROR_CODES.INVALID_PERMISSION_KEY_FORMAT.message,
+                          RBAC_ERROR_CODES.CANNOT_CLONE_SYSTEM_PERMISSION.message,
                         ],
                         description:
                           "Human-readable error message. See `code` for the specific conflict/validation error.",
@@ -1176,6 +1179,13 @@ export const rbacClonePermission = <O extends RBACPluginOptions>(options: O) => 
                       value: {
                         code: "PERMISSION_ALREADY_EXISTS",
                         message: "Permission with this key already exists.",
+                      },
+                    },
+                    cloneSystemPermission: {
+                      summary: "Cannot clone system permission.",
+                      value: {
+                        code: "CANNOT_CLONE_SYSTEM_PERMISSION",
+                        message: "Cannot clone system permission.",
                       },
                     },
                     emptyPermissionKey: {
@@ -1231,6 +1241,13 @@ export const rbacClonePermission = <O extends RBACPluginOptions>(options: O) => 
 
       if (!sourcePermission) {
         throw APIError.from("NOT_FOUND", RBAC_ERROR_CODES.PERMISSION_NOT_FOUND)
+      }
+
+      if (sourcePermission.isSystem) {
+        throw APIError.from(
+          "BAD_REQUEST",
+          RBAC_ERROR_CODES.CANNOT_CLONE_SYSTEM_PERMISSION,
+        )
       }
 
       // Validate the new permission key

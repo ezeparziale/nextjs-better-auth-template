@@ -49,6 +49,7 @@ export default function CellActions({ row }: { row: Permission }) {
             Edit
           </DropdownMenuItem>
           <DropdownMenuItem
+            disabled={row.isSystem}
             onSelect={() => {
               setIsCloneDialogOpen(true)
             }}
