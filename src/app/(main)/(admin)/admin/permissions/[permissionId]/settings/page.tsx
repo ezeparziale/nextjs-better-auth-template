@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { requireAdmin } from "@/lib/auth/guards"
+import { RBAC_SYSTEM_PROTECTION_MODE } from "@/lib/auth/rbac-config"
 import { definePage } from "@/lib/define-page"
 import { getPermission } from "@/data/auth/get-permission"
 import { PageShell } from "@/components/page-shell"
@@ -37,7 +38,10 @@ export default async function SettingsPermissionAdminPage(props: { params: Param
 
   return (
     <PageShell page={PAGE} isSection>
-      <EditPermissionForm permission={permissionDTO} />
+      <EditPermissionForm
+        permission={permissionDTO}
+        systemProtectionMode={RBAC_SYSTEM_PROTECTION_MODE}
+      />
     </PageShell>
   )
 }

@@ -8,7 +8,7 @@ import { toast } from "sonner"
 import * as z from "zod"
 import { authClient } from "@/lib/auth/auth-client"
 import { ROLE_KEY_EXAMPLE } from "@/lib/auth/rbac-patterns"
-import { SYSTEM_PROTECTION_MODE } from "@/lib/auth/rbac-plugin/system-protection"
+import type { SystemProtectionMode } from "@/lib/auth/rbac-plugin/system-protection"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -30,11 +30,17 @@ type Role = {
   isSystem?: boolean
 }
 
-export default function EditRoleForm({ role }: { role: Role }) {
+export default function EditRoleForm({
+  role,
+  systemProtectionMode,
+}: {
+  role: Role
+  systemProtectionMode: SystemProtectionMode
+}) {
   const router = useRouter()
 
   const canEditMetadata =
-    !role.isSystem || SYSTEM_PROTECTION_MODE === "allow_metadata_edit"
+    !role.isSystem || systemProtectionMode === "allow_metadata_edit"
 
   const form = useForm<FormData>({
     resolver: zodResolver(editRoleSchema),

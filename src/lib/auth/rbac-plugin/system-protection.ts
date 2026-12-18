@@ -11,3 +11,9 @@ export type SystemProtectionMode = "strict" | "allow_metadata_edit"
  *   `isActive` and deletion remain prohibited.
  */
 export const SYSTEM_PROTECTION_MODE: SystemProtectionMode = "strict"
+
+export function resolveSystemProtectionMode(options?: {
+  systemProtectionMode?: SystemProtectionMode
+}): SystemProtectionMode {
+  return options?.systemProtectionMode ?? SYSTEM_PROTECTION_MODE
+}

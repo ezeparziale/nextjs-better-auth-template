@@ -91,7 +91,7 @@ export const rbacPlugin = <O extends RBACPluginOptions>(options?: O | undefined)
       rbacUpdateUser: routes.rbacUpdateUser(opts),
     },
     $ERROR_CODES: RBAC_ERROR_CODES,
-    options,
+    options: opts,
     async init(ctx) {
       // Seed RBAC data if options are provided
       if (opts && (opts.seedPermissions || opts.seedRoles)) {
