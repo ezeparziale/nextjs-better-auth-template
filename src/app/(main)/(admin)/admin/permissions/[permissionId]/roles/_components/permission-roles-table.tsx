@@ -42,13 +42,18 @@ const SORTABLE_COLUMNS = [
 export default function PermissionRolesTable({
   initialParams,
   permissionId,
+  isSystem = false,
 }: {
   initialParams: TableDefaultInitialParams
   permissionId: string
+  isSystem?: boolean
 }) {
   const [isRemoveRolesOpen, setIsRemoveRolesOpen] = useState(false)
 
-  const columns = useMemo(() => getColumns(permissionId), [permissionId])
+  const columns = useMemo(
+    () => getColumns(permissionId, isSystem),
+    [permissionId, isSystem],
+  )
 
   const fetchData = useCallback<TableFetchFn<Role>>(
     async ({ pageIndex, pageSize, sorting, search }) => {
@@ -100,7 +105,7 @@ export default function PermissionRolesTable({
     initialParams,
     defaultColumnVisibility: DEFAULT_COLUMN_VISIBILITY,
     sortableColumns: SORTABLE_COLUMNS,
-    enableSelection: true,
+    enableSelection: !isSystem,
     getRowCanSelect: (role) => !role.isSystem,
     defaultSorting: [],
   })
@@ -118,28 +123,32 @@ export default function PermissionRolesTable({
         onSearchChange={handleSearchChange}
         onClearSearch={handleClearSearch}
         searchPlaceholder="Search name or key…"
-        enableSelection
+        enableSelection={!isSystem}
         selectedActions={
-          <Button
-            size="sm"
-            type="button"
-            variant="destructive"
-            disabled={selectedRoleIds.length === 0}
-            onClick={() => setIsRemoveRolesOpen(true)}
-          >
-            <MinusIcon />
-            Remove
-          </Button>
+          !isSystem ? (
+            <Button
+              size="sm"
+              type="button"
+              variant="destructive"
+              disabled={selectedRoleIds.length === 0}
+              onClick={() => setIsRemoveRolesOpen(true)}
+            >
+              <MinusIcon />
+              Remove
+            </Button>
+          ) : undefined
         }
         emptyState={{ entityLabel: "roles", icon: KeyIcon }}
       />
-      <RemoveRolesDialog
-        permissionId={permissionId}
-        roleIds={selectedRoleIds}
-        isOpen={isRemoveRolesOpen}
-        setIsOpen={setIsRemoveRolesOpen}
-        onCompleted={() => table.resetRowSelection()}
-      />
+      {!isSystem && (
+        <RemoveRolesDialog
+          permissionId={permissionId}
+          roleIds={selectedRoleIds}
+          isOpen={isRemoveRolesOpen}
+          setIsOpen={setIsRemoveRolesOpen}
+          onCompleted={() => table.resetRowSelection()}
+        />
+      )}
     </>
   )
 }

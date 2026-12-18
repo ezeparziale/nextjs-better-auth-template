@@ -19,9 +19,11 @@ import RemoveRoleDialog from "./remove-role-dialog"
 export default function CellActions({
   row,
   permissionId,
+  disabled = false,
 }: {
   row: Role
   permissionId: string
+  disabled?: boolean
 }) {
   const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false)
   const { copy } = useCopyToClipboard()
@@ -50,7 +52,7 @@ export default function CellActions({
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"
-            disabled={row.isSystem}
+            disabled={row.isSystem || disabled}
             onSelect={() => {
               setIsRemoveDialogOpen(true)
             }}

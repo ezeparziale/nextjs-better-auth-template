@@ -9,7 +9,7 @@ import CellActions from "./cell-actions"
 
 const columnHelper = createColumnHelper<typeof dataTableFeatures, Role>()
 
-export const getColumns = (permissionId: string) =>
+export const getColumns = (permissionId: string, disabled = false) =>
   columnHelper.columns([
     columnHelper.accessor("name", {
       header: ({ column }) => <DataTableColumnHeader column={column} title="Name" />,
@@ -45,6 +45,12 @@ export const getColumns = (permissionId: string) =>
     }),
     columnHelper.display({
       id: "actions",
-      cell: ({ row }) => <CellActions row={row.original} permissionId={permissionId} />,
+      cell: ({ row }) => (
+        <CellActions
+          row={row.original}
+          permissionId={permissionId}
+          disabled={disabled}
+        />
+      ),
     }),
   ])

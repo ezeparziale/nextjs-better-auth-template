@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { requireAdmin } from "@/lib/auth/guards"
 import { definePage } from "@/lib/define-page"
+import { getPermission } from "@/data/auth/get-permission"
 import { DataTableProvider } from "@/components/ui/data-table"
 import { PageShell } from "@/components/page-shell"
 import AddRoleDialog from "./_components/add-role-dialog"
@@ -33,18 +34,26 @@ export default async function RolesPermissionAdminPage(props: {
 
   const searchParams = await props.searchParams
 
+  const permission = await getPermission(permissionId)
+  const isSystem = permission?.isSystem ?? false
+
   return (
     <DataTableProvider>
       <PageShell
         page={PAGE}
         isSection
         actions={[
-          <AddRoleDialog permissionId={permissionId} key="btn-action-add-role" />,
+          <AddRoleDialog
+            permissionId={permissionId}
+            isSystem={isSystem}
+            key="btn-action-add-role"
+          />,
         ]}
       >
         <PermissionRolesTable
           permissionId={permissionId}
           initialParams={searchParams}
+          isSystem={isSystem}
         />
       </PageShell>
     </DataTableProvider>

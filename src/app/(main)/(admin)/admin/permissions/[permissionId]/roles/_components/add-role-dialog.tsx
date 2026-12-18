@@ -7,11 +7,15 @@ import AssignItemsDialog from "@/components/assign-items-dialog"
 
 interface AddRoleDialogProps {
   permissionId: string
+  isSystem?: boolean
 }
 
 const LIMIT = 5
 
-export default function AddRoleDialog({ permissionId }: AddRoleDialogProps) {
+export default function AddRoleDialog({
+  permissionId,
+  isSystem = false,
+}: AddRoleDialogProps) {
   const { refreshTable } = useDataTable()
 
   const fetchAssignedRoles = async (permissionId: string) => {
@@ -92,6 +96,7 @@ export default function AddRoleDialog({ permissionId }: AddRoleDialogProps) {
       searchPlaceholder="Search roles by name or key…"
       emptyMessage="No roles found."
       buttonText="Manage roles"
+      disabled={isSystem}
       fetchAssignedItems={fetchAssignedRoles}
       fetchAvailableItems={fetchAvailableRoles}
       updateItems={updateRoles}
