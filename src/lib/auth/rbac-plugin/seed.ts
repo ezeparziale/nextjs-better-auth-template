@@ -12,27 +12,43 @@ import type { RbacAdapter } from "./utils"
 import { runInTransaction } from "./utils"
 import { KeyValidationConfig, validateKey } from "./validation"
 
-function validateSeedConfig(
+function normalizeSeedConfig(
   options: Required<Pick<RBACPluginOptions, "seedPermissions" | "seedRoles">>,
   validationOptions: KeyValidationConfig,
-): void {
+): Required<Pick<RBACPluginOptions, "seedPermissions" | "seedRoles">> {
   const invalid: string[] = []
 
-  for (const permission of options.seedPermissions ?? []) {
+  const seedPermissions = (options.seedPermissions ?? []).map((permission) => {
     try {
-      validateKey("permission", permission.key, validationOptions)
+      return {
+        ...permission,
+        key: validateKey("permission", permission.key, validationOptions),
+      }
     } catch {
       invalid.push(`permission "${permission.key}"`)
+      return { ...permission, key: permission.key.trim() }
     }
-  }
+  })
 
-  for (const role of options.seedRoles ?? []) {
+  const seedRoles = (options.seedRoles ?? []).map((role) => {
+    let key = role.key.trim()
+
     try {
-      validateKey("role", role.key, validationOptions)
+      key = validateKey("role", role.key, validationOptions)
     } catch {
       invalid.push(`role "${role.key}"`)
     }
-  }
+
+    const permissions = role.permissions
+      ? [
+          ...new Set(
+            role.permissions.map((permission) => permission.trim()).filter(Boolean),
+          ),
+        ]
+      : role.permissions
+
+    return { ...role, key, permissions }
+  })
 
   if (invalid.length > 0) {
     throw new Error(
@@ -41,6 +57,8 @@ function validateSeedConfig(
         invalid.map((entry) => `  - ${entry}`).join("\n"),
     )
   }
+
+  return { seedPermissions, seedRoles }
 }
 
 /**
@@ -156,7 +174,7 @@ export async function seedRBACData(
   options: Required<Pick<RBACPluginOptions, "seedPermissions" | "seedRoles">>,
   validationOptions: KeyValidationConfig,
 ) {
-  validateSeedConfig(options, validationOptions)
+  const normalized = normalizeSeedConfig(options, validationOptions)
 
   try {
     // Runs the whole seed within a transaction so a mid-way failure rolls
@@ -164,10 +182,10 @@ export async function seedRBACData(
     // sequential execution when the adapter has no transactions.
     await runInTransaction(ctx.adapter, async (db) => {
       // Seed permissions first (roles depend on them)
-      await seedPermissions(db, options.seedPermissions)
+      await seedPermissions(db, normalized.seedPermissions)
 
       // Then seed roles with their permission associations
-      await seedRoles(db, options.seedRoles)
+      await seedRoles(db, normalized.seedRoles)
     })
   } catch (error) {
     console.error("Error seeding RBAC data:", error)

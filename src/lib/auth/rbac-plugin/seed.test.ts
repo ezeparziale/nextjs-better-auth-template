@@ -87,6 +87,32 @@ describe("seedRBACData", () => {
     expect(fake.rowsOf("permission").every((row) => row.isSystem === true)).toBe(true)
   })
 
+  it("trims seed keys and deduplicates role permission references", async () => {
+    const fake = createFakeAdapter({ transaction: "supported" })
+
+    await seedRBACData(
+      { adapter: fake.adapter } as unknown as AuthContext,
+      {
+        seedPermissions: [
+          { key: " user.read ", name: "Read users", description: "Can view users." },
+        ],
+        seedRoles: [
+          {
+            key: " admin ",
+            name: "Administrator",
+            description: "Full access.",
+            permissions: [" user.read ", "user.read"],
+          },
+        ],
+      },
+      validationOptions,
+    )
+
+    expect(fake.rowsOf("permission").map((row) => row.key)).toEqual(["user.read"])
+    expect(fake.rowsOf("role").map((row) => row.key)).toEqual(["admin"])
+    expect(fake.rowsOf("rolePermission")).toHaveLength(1)
+  })
+
   it("skips permissions and roles that already exist instead of failing", async () => {
     const fake = createFakeAdapter({
       transaction: "supported",
