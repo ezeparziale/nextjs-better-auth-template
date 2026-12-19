@@ -1,7 +1,6 @@
-import type { Where } from "better-auth"
 import { APIError, createAuthEndpoint } from "better-auth/api"
 import * as z from "zod"
-import { buildFilterWhere, zBooleanFilter } from "../../shared/filters"
+import { zBooleanFilter } from "../../shared/filters"
 import type { OpenApiParameter } from "../../shared/openapi-types"
 import { createPaginationConfig, ensureUserIsAdmin, rbacMiddleware } from "../call"
 import { RBAC_ERROR_CODES } from "../error-codes"
@@ -20,6 +19,7 @@ import {
   getPaginationParams,
   normalizeIdBatch,
 } from "../utils"
+import { findRbacList, listRbacResources } from "./list-executor"
 import { sortByPermission, sortByRole, sortByUser, sortDirection } from "./sort-schemas"
 
 /**
@@ -354,76 +354,33 @@ export const rbacGetUserRoles = <O extends RBACPluginOptions>(options: O) => {
         })
       }
 
-      // Build where clause for roles
-      const where: Where[] = [
+      // Get paginated, sorted and filtered roles
+      const { rows: roles, total } = await listRbacResources<Role>(
+        ctx.context.adapter,
         {
-          field: "id",
-          operator: "in",
-          value: roleIds,
+          model: "role",
+          query: ctx.query,
+          baseWhere: [
+            {
+              field: "id",
+              operator: "in",
+              value: roleIds,
+            },
+          ],
+          search: { kind: "terms", fields: ["name", "key"] },
+          filters: {
+            isActive: { field: "isActive", kind: "bool" },
+          },
+          paginationConfig,
         },
-      ]
-
-      // Add search filter over name OR key if provided
-      const search = ctx.query?.search?.trim()
-      if (search) {
-        where.push(
-          {
-            field: "name",
-            operator: "contains",
-            value: search,
-            connector: "OR",
-          },
-          {
-            field: "key",
-            operator: "contains",
-            value: search,
-            connector: "OR",
-          },
-        )
-      }
-
-      // Add isActive filter if provided
-      where.push(
-        ...buildFilterWhere(ctx.query as Record<string, unknown>, {
-          isActive: { field: "isActive", kind: "bool" },
-        }),
       )
 
-      try {
-        // Get paginated, sorted and filtered roles
-        const roles = await ctx.context.adapter.findMany<Role>({
-          model: "role",
-          limit,
-          offset,
-          sortBy: ctx.query?.sortBy
-            ? {
-                field: ctx.query.sortBy,
-                direction: ctx.query.sortDirection || "asc",
-              }
-            : undefined,
-          where: where.length ? where : undefined,
-        })
-
-        // Get total count of filtered roles
-        const total = await ctx.context.adapter.count({
-          model: "role",
-          where: where.length ? where : undefined,
-        })
-
-        return ctx.json({
-          data: { user, roles },
-          total,
-          limit,
-          offset,
-        })
-      } catch {
-        return ctx.json({
-          data: { user, roles: [] },
-          total: 0,
-          limit,
-          offset,
-        })
-      }
+      return ctx.json({
+        data: { user, roles },
+        total,
+        limit,
+        offset,
+      })
     },
   )
 }
@@ -779,77 +736,34 @@ export const rbacGetUserPermissions = <O extends RBACPluginOptions>(options: O) 
         })
       }
 
-      // Build where clause for permissions (orphaned rows simply don't match,
-      // so deleted permissions are handled by construction)
-      const where: Where[] = [
+      // Get paginated, sorted and filtered permissions (orphaned rows simply
+      // don't match, so deleted permissions are handled by construction)
+      const { rows: permissions, total } = await listRbacResources<Permission>(
+        ctx.context.adapter,
         {
-          field: "id",
-          operator: "in",
-          value: permissionIds,
+          model: "permission",
+          query: ctx.query,
+          baseWhere: [
+            {
+              field: "id",
+              operator: "in",
+              value: permissionIds,
+            },
+          ],
+          search: { kind: "terms", fields: ["name", "key"] },
+          filters: {
+            isActive: { field: "isActive", kind: "bool" },
+          },
+          paginationConfig,
         },
-      ]
-
-      // Add search filter over name OR key if provided
-      const search = ctx.query?.search?.trim()
-      if (search) {
-        where.push(
-          {
-            field: "name",
-            operator: "contains",
-            value: search,
-            connector: "OR",
-          },
-          {
-            field: "key",
-            operator: "contains",
-            value: search,
-            connector: "OR",
-          },
-        )
-      }
-
-      // Add isActive filter if provided
-      where.push(
-        ...buildFilterWhere(ctx.query as Record<string, unknown>, {
-          isActive: { field: "isActive", kind: "bool" },
-        }),
       )
 
-      try {
-        // Get paginated, sorted and filtered permissions
-        const permissions = await ctx.context.adapter.findMany<Permission>({
-          model: "permission",
-          limit,
-          offset,
-          sortBy: ctx.query?.sortBy
-            ? {
-                field: ctx.query.sortBy,
-                direction: ctx.query.sortDirection || "asc",
-              }
-            : undefined,
-          where: where.length ? where : undefined,
-        })
-
-        // Get total count of filtered permissions
-        const total = await ctx.context.adapter.count({
-          model: "permission",
-          where: where.length ? where : undefined,
-        })
-
-        return ctx.json({
-          data: { user, permissions },
-          total,
-          limit,
-          offset,
-        })
-      } catch {
-        return ctx.json({
-          data: { user, permissions: [] },
-          total: 0,
-          limit,
-          offset,
-        })
-      }
+      return ctx.json({
+        data: { user, permissions },
+        total,
+        limit,
+        offset,
+      })
     },
   )
 }
@@ -1395,66 +1309,27 @@ export const rbacGetUsersOptions = <O extends RBACPluginOptions>(options: O) => 
 
       ensureUserIsAdmin(session)
 
-      const where: Where[] = []
-
-      if (ctx.query?.onlyActive) {
-        where.push({
-          field: "banned",
-          value: false,
-        })
-      }
-
-      const search = ctx.query?.search?.trim()
-      if (search) {
-        where.push(
-          {
-            field: "email",
-            operator: "contains",
-            value: search,
-            connector: "OR",
-          },
-          {
-            field: "name",
-            operator: "contains",
-            value: search,
-            connector: "OR",
-          },
-        )
-      }
-
-      // Move the search term and limit down to the database
-      const { limit } = getPaginationParams(
-        ctx.query?.limit,
-        undefined,
+      const { rows: filteredUsers } = await findRbacList<User>(ctx.context.adapter, {
+        model: "user",
+        query: ctx.query,
+        conditions: (query) =>
+          query.onlyActive ? [{ field: "banned", value: false }] : [],
+        search: { kind: "terms", fields: ["email", "name"] },
         paginationConfig,
-      )
+        paginationMode: "limitOnly",
+        sort: { defaultField: "email", always: true },
+        select: ["id", "email", "name"],
+      })
 
-      try {
-        const filteredUsers = await ctx.context.adapter.findMany<User>({
-          model: "user",
-          where: where.length ? where : undefined,
-          limit,
-          select: ["id", "email", "name"],
-          sortBy: {
-            field: ctx.query?.sortBy || "email",
-            direction: ctx.query?.sortDirection || "asc",
-          },
-        })
+      const userOptions = filteredUsers.map((user) => ({
+        value: user.id,
+        label: user.email,
+        name: user.name || null,
+      }))
 
-        const options = filteredUsers.map((user) => ({
-          value: user.id,
-          label: user.email,
-          name: user.name || null,
-        }))
-
-        return ctx.json({
-          options,
-        })
-      } catch {
-        return ctx.json({
-          options: [],
-        })
-      }
+      return ctx.json({
+        options: userOptions,
+      })
     },
   )
 }
