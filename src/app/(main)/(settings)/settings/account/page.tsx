@@ -6,7 +6,7 @@ import { definePage } from "@/lib/define-page"
 import { PageShell } from "@/components/page-shell"
 import { CreatePasswordForm } from "./_components/create-password-button"
 import { DeleteAccountForm } from "./_components/delete-account-form"
-import PasskeyManagement from "./_components/passkey-management.tsx"
+import PasskeyManagement from "./_components/passkey-management"
 import TwoFactorAuth from "./_components/two-factor-auth"
 import { UpdatePasswordForm } from "./_components/update-password-form"
 
