@@ -21,17 +21,25 @@ export function getPaginationParams(
     maxOffset: number
   },
 ) {
+  const maxLimit = Math.max(1, Math.floor(options.maxLimit))
+  const maxOffset = Math.max(0, Math.floor(options.maxOffset))
+  const defaultLimit = Math.min(Math.max(1, Math.floor(options.defaultLimit)), maxLimit)
+  const defaultOffset = Math.min(
+    Math.max(0, Math.floor(options.defaultOffset)),
+    maxOffset,
+  )
+
   const parsedLimit = Number(requestedLimit)
   const limit =
     Number.isFinite(parsedLimit) && parsedLimit > 0
-      ? Math.min(parsedLimit, options.maxLimit)
-      : options.defaultLimit
+      ? Math.min(Math.floor(parsedLimit), maxLimit)
+      : defaultLimit
 
   const parsedOffset = Number(requestedOffset)
   const offset =
     Number.isFinite(parsedOffset) && parsedOffset >= 0
-      ? Math.min(parsedOffset, options.maxOffset)
-      : options.defaultOffset
+      ? Math.min(Math.floor(parsedOffset), maxOffset)
+      : defaultOffset
 
   return { limit, offset }
 }

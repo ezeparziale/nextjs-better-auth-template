@@ -75,17 +75,19 @@ export const rbacListRoles = <O extends RBACPluginOptions>(options: O) => {
           })
           .optional(),
         limit: z
-          .string()
+          .union([
+            z.string(),
+            z.number().int().meta({ description: "The number of roles to return." }),
+          ])
           .meta({ description: "The number of roles to return." })
-          .or(z.number())
           .optional()
           .default(paginationConfig.defaultLimit),
         offset: z
-          .string()
-          .meta({
-            description: "The offset to start from.",
-          })
-          .or(z.number())
+          .union([
+            z.string(),
+            z.number().int().meta({ description: "The offset to start from." }),
+          ])
+          .meta({ description: "The offset to start from." })
           .optional()
           .default(paginationConfig.defaultOffset),
         sortBy: sortByRole,
@@ -2314,9 +2316,7 @@ export const rbacGetRolesOptions = <O extends RBACPluginOptions>(options: O) => 
           description: "Search term to filter roles by name or key.",
         }),
         limit: z
-          .string()
-          .transform((val) => parseInt(val, 10))
-          .or(z.number())
+          .union([z.string().transform((val) => parseInt(val, 10)), z.number().int()])
           .optional()
           .meta({
             description: "Maximum number of results to return.",
@@ -2608,17 +2608,22 @@ export const rbacGetRolePermissions = <O extends RBACPluginOptions>(options: O) 
           }),
           isActive: zBooleanFilter,
           limit: z
-            .string()
+            .union([
+              z.string(),
+              z
+                .number()
+                .int()
+                .meta({ description: "The number of permissions to return." }),
+            ])
             .meta({ description: "The number of permissions to return." })
-            .or(z.number())
             .optional()
             .default(paginationConfig.defaultLimit),
           offset: z
-            .string()
-            .meta({
-              description: "The offset to start from.",
-            })
-            .or(z.number())
+            .union([
+              z.string(),
+              z.number().int().meta({ description: "The offset to start from." }),
+            ])
+            .meta({ description: "The offset to start from." })
             .optional()
             .default(paginationConfig.defaultOffset),
           sortBy: sortByPermission,
@@ -2996,17 +3001,19 @@ export const rbacGetRoleUsers = <O extends RBACPluginOptions>(options: O) => {
               "The value to search in users. Matches user name or email, case-insensitive.",
           }),
           limit: z
-            .string()
+            .union([
+              z.string(),
+              z.number().int().meta({ description: "The number of users to return." }),
+            ])
             .meta({ description: "The number of users to return." })
-            .or(z.number())
             .optional()
             .default(paginationConfig.defaultLimit),
           offset: z
-            .string()
-            .meta({
-              description: "The offset to start from.",
-            })
-            .or(z.number())
+            .union([
+              z.string(),
+              z.number().int().meta({ description: "The offset to start from." }),
+            ])
+            .meta({ description: "The offset to start from." })
             .optional()
             .default(paginationConfig.defaultOffset),
           sortBy: sortByUser,

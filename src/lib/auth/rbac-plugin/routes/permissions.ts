@@ -72,17 +72,22 @@ export const rbacListPermissions = <O extends RBACPluginOptions>(options: O) => 
           })
           .optional(),
         limit: z
-          .string()
+          .union([
+            z.string(),
+            z
+              .number()
+              .int()
+              .meta({ description: "The number of permissions to return." }),
+          ])
           .meta({ description: "The number of permissions to return." })
-          .or(z.number())
           .optional()
           .default(paginationConfig.defaultLimit),
         offset: z
-          .string()
-          .meta({
-            description: "The offset to start from.",
-          })
-          .or(z.number())
+          .union([
+            z.string(),
+            z.number().int().meta({ description: "The offset to start from." }),
+          ])
+          .meta({ description: "The offset to start from." })
           .optional()
           .default(paginationConfig.defaultOffset),
         sortBy: sortByPermission,
@@ -2108,9 +2113,7 @@ export const rbacGetPermissionsOptions = <O extends RBACPluginOptions>(options: 
           description: "Search term to filter permissions by name or key.",
         }),
         limit: z
-          .string()
-          .transform((val) => parseInt(val, 10))
-          .or(z.number())
+          .union([z.string().transform((val) => parseInt(val, 10)), z.number().int()])
           .optional()
           .meta({
             description: "Maximum number of results to return.",
@@ -2393,17 +2396,19 @@ export const rbacGetPermissionRoles = <O extends RBACPluginOptions>(options: O) 
           }),
           isActive: zBooleanFilter,
           limit: z
-            .string()
+            .union([
+              z.string(),
+              z.number().int().meta({ description: "The number of roles to return." }),
+            ])
             .meta({ description: "The number of roles to return." })
-            .or(z.number())
             .optional()
             .default(paginationConfig.defaultLimit),
           offset: z
-            .string()
-            .meta({
-              description: "The offset to start from.",
-            })
-            .or(z.number())
+            .union([
+              z.string(),
+              z.number().int().meta({ description: "The offset to start from." }),
+            ])
+            .meta({ description: "The offset to start from." })
             .optional()
             .default(paginationConfig.defaultOffset),
           sortBy: sortByRole,

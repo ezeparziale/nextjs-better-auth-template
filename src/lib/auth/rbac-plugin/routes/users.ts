@@ -53,17 +53,19 @@ export const rbacGetUserRoles = <O extends RBACPluginOptions>(options: O) => {
         }),
         isActive: zBooleanFilter,
         limit: z
-          .string()
+          .union([
+            z.string(),
+            z.number().int().meta({ description: "The number of roles to return." }),
+          ])
           .meta({ description: "The number of roles to return." })
-          .or(z.number())
           .optional()
           .default(paginationConfig.defaultLimit),
         offset: z
-          .string()
-          .meta({
-            description: "The offset to start from.",
-          })
-          .or(z.number())
+          .union([
+            z.string(),
+            z.number().int().meta({ description: "The offset to start from." }),
+          ])
+          .meta({ description: "The offset to start from." })
           .optional()
           .default(paginationConfig.defaultOffset),
         sortBy: sortByRole,
@@ -416,17 +418,22 @@ export const rbacGetUserPermissions = <O extends RBACPluginOptions>(options: O) 
         }),
         isActive: zBooleanFilter,
         limit: z
-          .string()
+          .union([
+            z.string(),
+            z
+              .number()
+              .int()
+              .meta({ description: "The number of permissions to return." }),
+          ])
           .meta({ description: "The number of permissions to return." })
-          .or(z.number())
           .optional()
           .default(paginationConfig.defaultLimit),
         offset: z
-          .string()
-          .meta({
-            description: "The offset to start from.",
-          })
-          .or(z.number())
+          .union([
+            z.string(),
+            z.number().int().meta({ description: "The offset to start from." }),
+          ])
+          .meta({ description: "The offset to start from." })
           .optional()
           .default(paginationConfig.defaultOffset),
         sortBy: sortByPermission,
@@ -1096,9 +1103,7 @@ export const rbacGetUsersOptions = <O extends RBACPluginOptions>(options: O) => 
           description: "Search term to filter users by email or name.",
         }),
         limit: z
-          .string()
-          .transform((val) => parseInt(val, 10))
-          .or(z.number())
+          .union([z.string().transform((val) => parseInt(val, 10)), z.number().int()])
           .optional()
           .meta({
             description: "Maximum number of results to return.",
