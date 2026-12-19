@@ -61,6 +61,42 @@ function normalizeSeedConfig(
   return { seedPermissions, seedRoles }
 }
 
+async function validateSeedReferences(
+  db: RbacAdapter,
+  config: Required<Pick<RBACPluginOptions, "seedPermissions" | "seedRoles">>,
+) {
+  const declaredPermissionKeys = new Set(
+    (config.seedPermissions ?? []).map((permission) => permission.key),
+  )
+
+  const referencedKeys = [
+    ...new Set((config.seedRoles ?? []).flatMap((role) => role.permissions ?? [])),
+  ]
+
+  const missing: string[] = []
+
+  for (const permissionKey of referencedKeys) {
+    if (declaredPermissionKeys.has(permissionKey)) continue
+
+    const existing = await db.findOne<Permission>({
+      model: "permission",
+      where: [{ field: "key", operator: "eq", value: permissionKey }],
+    })
+
+    if (!existing) {
+      missing.push(permissionKey)
+    }
+  }
+
+  if (missing.length > 0) {
+    throw new Error(
+      `Invalid seed configuration: ${missing.length} referenced permission(s) do not exist. ` +
+        `Fix the seed options before starting the server, the seed will not run:\n` +
+        missing.map((key) => `  - permission "${key}"`).join("\n"),
+    )
+  }
+}
+
 /**
  * Seeds permissions into the database if they don't already exist
  *
@@ -151,18 +187,20 @@ async function associatePermissionsToRole(
       where: [{ field: "key", operator: "eq", value: permissionKey }],
     })
 
-    if (permission) {
-      await db.create<RolePermissionCreateInput, RolePermission>({
-        model: "rolePermission",
-        data: {
-          roleId: roleId,
-          permissionId: permission.id,
-        },
-      })
-      console.log(`Permission assigned: ${permissionKey}`)
-    } else {
-      console.warn(`Permission not found: ${permissionKey} (skipping association)`)
+    if (!permission) {
+      throw new Error(
+        `Invalid seed configuration: referenced permission "${permissionKey}" was not found during role association.`,
+      )
     }
+
+    await db.create<RolePermissionCreateInput, RolePermission>({
+      model: "rolePermission",
+      data: {
+        roleId: roleId,
+        permissionId: permission.id,
+      },
+    })
+    console.log(`Permission assigned: ${permissionKey}`)
   }
 }
 
@@ -177,6 +215,10 @@ export async function seedRBACData(
   const normalized = normalizeSeedConfig(options, validationOptions)
 
   try {
+    // Validate references before writing so a broken config fails the boot
+    // instead of silently creating roles with missing permissions.
+    await validateSeedReferences(ctx.adapter, normalized)
+
     // Runs the whole seed within a transaction so a mid-way failure rolls
     // everything back instead of leaving a half-seeded database. Falls back to
     // sequential execution when the adapter has no transactions.

@@ -179,4 +179,49 @@ describe("seedRBACData", () => {
     expect(fake.countOf("create")).toBe(0)
     expect(bad).not.toHaveBeenCalled()
   })
+
+  it("rejects the whole seed when a permission key does not match the configured pattern", async () => {
+    const fake = createFakeAdapter({ transaction: "supported" })
+
+    await expect(
+      seedRBACData(
+        { adapter: fake.adapter } as unknown as AuthContext,
+        {
+          ...SEED,
+          seedPermissions: [{ key: "Bad Key", name: "x", description: "x" }],
+        },
+        validationOptions,
+      ),
+    ).rejects.toThrow("Invalid seed configuration")
+
+    expect(fake.countOf("create")).toBe(0)
+  })
+
+  it("fails fast when a role references a missing permission key", async () => {
+    const fake = createFakeAdapter({ transaction: "supported" })
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+
+    await expect(
+      seedRBACData(
+        { adapter: fake.adapter } as unknown as AuthContext,
+        {
+          seedPermissions: SEED.seedPermissions,
+          seedRoles: [
+            {
+              key: "admin",
+              name: "Administrator",
+              description: "Full access.",
+              permissions: ["user.read", "user.typo"],
+            },
+          ],
+        },
+        validationOptions,
+      ),
+    ).rejects.toThrow("referenced permission(s) do not exist")
+
+    expect(fake.countOf("create")).toBe(0)
+    expect(fake.rowsOf("role")).toEqual([])
+    expect(fake.rowsOf("rolePermission")).toEqual([])
+    expect(logged).toHaveBeenCalled()
+  })
 })
