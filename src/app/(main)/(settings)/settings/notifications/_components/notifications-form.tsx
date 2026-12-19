@@ -55,7 +55,6 @@ export default function NotificationsForm({
 
   async function onSubmit(values: FormData) {
     try {
-      console.log(values)
       const result = await authClient.updateUser(values)
 
       if (result.error) {
