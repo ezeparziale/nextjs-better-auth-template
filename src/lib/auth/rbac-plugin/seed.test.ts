@@ -180,6 +180,45 @@ describe("seedRBACData", () => {
     expect(bad).not.toHaveBeenCalled()
   })
 
+  it("throws defensively if a referenced permission disappears during seeding", async () => {
+    const fake = createFakeAdapter({ transaction: "supported" })
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const originalFindOne = fake.adapter.findOne.bind(fake.adapter)
+    let permissionLookups = 0
+
+    fake.adapter.findOne = (async (args: any) => {
+      if (args.model === "permission") {
+        permissionLookups += 1
+        // 1: seedPermissions existence check
+        // 2: associatePermissionsToRole lookup -> simulate disappearance
+        if (permissionLookups === 2) return null
+      }
+      return originalFindOne(args)
+    }) as typeof fake.adapter.findOne
+
+    await expect(
+      seedRBACData(
+        { adapter: fake.adapter } as unknown as AuthContext,
+        {
+          seedPermissions: [
+            { key: "user.read", name: "Read users", description: "Can view users." },
+          ],
+          seedRoles: [
+            {
+              key: "admin",
+              name: "Administrator",
+              description: "Full access.",
+              permissions: ["user.read"],
+            },
+          ],
+        },
+        validationOptions,
+      ),
+    ).rejects.toThrow(
+      'referenced permission "user.read" was not found during role association',
+    )
+  })
+
   it("rejects the whole seed when a permission key does not match the configured pattern", async () => {
     const fake = createFakeAdapter({ transaction: "supported" })
 

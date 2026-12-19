@@ -43,3 +43,48 @@ describe("default key patterns", () => {
     )
   })
 })
+
+describe("validateKey edge cases", () => {
+  it("rejects empty keys", () => {
+    expect(codeOf(() => validateKey("role", "   ", options))).toBe("EMPTY_ROLE_KEY")
+    expect(codeOf(() => validateKey("permission", "", options))).toBe(
+      "EMPTY_PERMISSION_KEY",
+    )
+  })
+
+  it("rejects keys outside length bounds with a descriptive message", () => {
+    const err = (() => {
+      try {
+        validateKey("role", "ab", options)
+      } catch (e) {
+        return e as APIError
+      }
+    })()
+    expect(err?.body?.code).toBe("INVALID_ROLE_KEY_LENGTH")
+    expect(err?.body?.message).toContain("at least 3")
+
+    const longErr = (() => {
+      try {
+        validateKey("permission", "a".repeat(60) + ":b", options)
+      } catch (e) {
+        return e as APIError
+      }
+    })()
+    expect(longErr?.body?.code).toBe("INVALID_PERMISSION_KEY_LENGTH")
+    expect(longErr?.body?.message).toContain("must not exceed 50")
+  })
+
+  it("uses a custom format error message when provided", () => {
+    try {
+      validateKey("role", "Bad-Role", {
+        ...options,
+        role: { ...options.role, errorMessage: "Role keys must be snake_case" },
+      })
+      throw new Error("expected to throw")
+    } catch (e) {
+      const err = e as APIError
+      expect(err.body?.code).toBe("INVALID_ROLE_KEY_FORMAT")
+      expect(err.body?.message).toBe("Role keys must be snake_case")
+    }
+  })
+})
