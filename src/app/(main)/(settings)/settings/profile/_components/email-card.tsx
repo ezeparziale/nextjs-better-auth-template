@@ -22,9 +22,9 @@ export default function EmailCard({ email, isPrimary, isVerified }: EmailCardPro
       </CardHeader>
       <CardContent>
         <div className="border-input flex flex-wrap items-center gap-2 rounded-md border p-4">
-          <p className="text-sm font-medium">{email}</p>
-          {isPrimary && <Badge variant="green-subtle">Primary</Badge>}
-          {isVerified && <Badge variant="blue-subtle">Verified</Badge>}
+          <p className="text-sm font-medium">{email ?? "No email"}</p>
+          {isPrimary && email && <Badge variant="green-subtle">Primary</Badge>}
+          {isVerified && email && <Badge variant="blue-subtle">Verified</Badge>}
         </div>
       </CardContent>
     </Card>
