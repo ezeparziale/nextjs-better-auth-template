@@ -84,32 +84,38 @@ function createImage(url: string): Promise<HTMLImageElement> {
  * Resizes and optimizes image to target size
  */
 export async function resizeImage(blob: Blob, targetSize = 256): Promise<Blob> {
-  const image = await createImage(URL.createObjectURL(blob))
-  const canvas = document.createElement("canvas")
-  const ctx = canvas.getContext("2d")
+  const objectUrl = URL.createObjectURL(blob)
 
-  if (!ctx) {
-    throw new Error("No 2d context")
+  try {
+    const image = await createImage(objectUrl)
+    const canvas = document.createElement("canvas")
+    const ctx = canvas.getContext("2d")
+
+    if (!ctx) {
+      throw new Error("No 2d context")
+    }
+
+    canvas.width = targetSize
+    canvas.height = targetSize
+
+    ctx.drawImage(image, 0, 0, targetSize, targetSize)
+
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (resizedBlob) => {
+          if (!resizedBlob) {
+            reject(new Error("Canvas is empty"))
+            return
+          }
+          resolve(resizedBlob)
+        },
+        "image/webp",
+        0.85,
+      )
+    })
+  } finally {
+    URL.revokeObjectURL(objectUrl)
   }
-
-  canvas.width = targetSize
-  canvas.height = targetSize
-
-  ctx.drawImage(image, 0, 0, targetSize, targetSize)
-
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (resizedBlob) => {
-        if (!resizedBlob) {
-          reject(new Error("Canvas is empty"))
-          return
-        }
-        resolve(resizedBlob)
-      },
-      "image/webp",
-      0.85,
-    )
-  })
 }
 
 /**
