@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18.3
+    image: postgres:19.0
     hostname: ${DATABASE_HOSTNAME}
     container_name: db
     restart: always
