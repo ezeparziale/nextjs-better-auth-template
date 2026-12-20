@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { Session } from "better-auth"
-import { formatDistanceToNow } from "date-fns"
+import { formatDistanceToNow, formatDistanceToNowStrict, isPast } from "date-fns"
 import {
   GlobeIcon,
   MonitorIcon,
@@ -88,24 +88,11 @@ export function SessionCard({
   const deviceDescription = userAgentDetails?.deviceDescription || "Loading..."
   const location = userAgentDetails?.location || ""
 
-  const formattedDate = formatDistanceToNow(new Date(session.createdAt), {
-    addSuffix: true,
-  })
+  const signedInAt = new Date(session.createdAt)
+  const formattedDate = formatDistanceToNow(signedInAt, { addSuffix: true })
 
-  const expiresAt = useMemo(
-    () =>
-      new Date(
-        session.expiresAt ||
-          new Date(session.createdAt).getTime() + 30 * 24 * 60 * 60 * 1000,
-      ),
-    [session],
-  )
-
-  const daysUntilExpiry = useMemo(() => {
-    const expTime = expiresAt.getTime()
-    const createdTime = new Date(session.createdAt).getTime()
-    return Math.ceil((expTime - createdTime) / (1000 * 60 * 60 * 24))
-  }, [expiresAt, session.createdAt])
+  const expiresAt = new Date(session.expiresAt)
+  const hasExpired = isPast(expiresAt)
 
   const handleRevokeClick = () => setShowConfirmDialog(true)
 
@@ -159,23 +146,18 @@ export function SessionCard({
           <div className="flex flex-col gap-1 text-sm">
             {!isCurrent && (
               <>
-                <CardDescription title={new Date(session.createdAt).toISOString()}>
-                  <span>Last active {formattedDate}</span>
+                <CardDescription title={signedInAt.toISOString()}>
+                  <span>Signed in {formattedDate}</span>
                 </CardDescription>
-                {daysUntilExpiry !== null &&
-                  (daysUntilExpiry > 0 ? (
-                    <CardDescription
-                      className="text-xs"
-                      title={expiresAt.toISOString()}
-                    >
-                      Expires in {daysUntilExpiry}{" "}
-                      {daysUntilExpiry === 1 ? "day" : "days"}
-                    </CardDescription>
-                  ) : (
-                    <CardDescription className="text-destructive text-xs">
-                      Session expired
-                    </CardDescription>
-                  ))}
+                {hasExpired ? (
+                  <CardDescription className="text-destructive text-xs">
+                    Session expired
+                  </CardDescription>
+                ) : (
+                  <CardDescription className="text-xs" title={expiresAt.toISOString()}>
+                    Expires in {formatDistanceToNowStrict(expiresAt)}
+                  </CardDescription>
+                )}
               </>
             )}
           </div>
