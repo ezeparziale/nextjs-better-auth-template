@@ -1,10 +1,10 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { requireSession } from "@/lib/auth/guards"
-import { definePage } from "@/lib/define-page"
 import { getUserSettings } from "@/data/auth/get-user-settings"
 import { TabsContent } from "@/components/ui/tabs"
 import { PageShell } from "@/components/page-shell"
+import { PROFILE_PAGE } from "../_components/settings-page-configs"
 import AvatarForm from "./_components/avatar-form"
 import BioForm from "./_components/bio-form"
 import EmailCard from "./_components/email-card"
@@ -15,18 +15,12 @@ import ProfileTabs from "./_components/profile-tabs"
 import { isProfileTab } from "./_components/profile-tabs-config"
 import SocialLinksForm from "./_components/social-links-form"
 
-const PAGE = definePage({
-  title: "Profile",
-  description: "Update your profile information",
-  callbackUrl: "/settings/profile",
-})
-
-export const metadata: Metadata = PAGE.metadata
+export const metadata: Metadata = PROFILE_PAGE.metadata
 
 type SearchParams = Promise<{ tab?: string }>
 
 export default async function ProfilePage(props: { searchParams: SearchParams }) {
-  const session = await requireSession(PAGE.callbackUrl)
+  const session = await requireSession(PROFILE_PAGE.callbackUrl)
 
   const user = await getUserSettings(session.user.id)
 
@@ -36,7 +30,7 @@ export default async function ProfilePage(props: { searchParams: SearchParams })
   const tab = isProfileTab(searchParams.tab) ? searchParams.tab : "profile"
 
   return (
-    <PageShell page={PAGE} isSection>
+    <PageShell page={PROFILE_PAGE} isSection>
       <ProfileTabs initialTab={tab}>
         <TabsContent value="profile" className="space-y-6">
           <NameForm name={user.name} />

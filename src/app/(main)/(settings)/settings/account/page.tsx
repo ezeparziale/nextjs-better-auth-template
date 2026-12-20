@@ -2,24 +2,18 @@ import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { auth } from "@/lib/auth/auth"
 import { requireSession } from "@/lib/auth/guards"
-import { definePage } from "@/lib/define-page"
 import { PageShell } from "@/components/page-shell"
+import { ACCOUNT_PAGE } from "../_components/settings-page-configs"
 import { CreatePasswordForm } from "./_components/create-password-button"
 import { DeleteAccountForm } from "./_components/delete-account-form"
 import PasskeyManagement from "./_components/passkey-management"
 import TwoFactorAuth from "./_components/two-factor-auth"
 import { UpdatePasswordForm } from "./_components/update-password-form"
 
-const PAGE = definePage({
-  title: "Account",
-  description: "Manage your account settings",
-  callbackUrl: "/settings/account",
-})
-
-export const metadata: Metadata = PAGE.metadata
+export const metadata: Metadata = ACCOUNT_PAGE.metadata
 
 export default async function AccountPage() {
-  const session = await requireSession(PAGE.callbackUrl)
+  const session = await requireSession(ACCOUNT_PAGE.callbackUrl)
 
   const passKeys = await auth.api.listPasskeys({ headers: await headers() })
   const accounts = await auth.api.listUserAccounts({ headers: await headers() })
@@ -28,7 +22,7 @@ export default async function AccountPage() {
   )
 
   return (
-    <PageShell page={PAGE} isSection>
+    <PageShell page={ACCOUNT_PAGE} isSection>
       {hasPasswordAccount ? (
         <UpdatePasswordForm />
       ) : (
