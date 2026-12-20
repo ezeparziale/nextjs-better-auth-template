@@ -80,7 +80,7 @@ export function DeleteAccountForm({
       const res = await authClient.deleteUser(password ? { password } : undefined)
 
       if (res.error) {
-        const handling = handleDeleteAccountError(res.error)
+        const handling = handleDeleteAccountError(res.error, hasPasswordAccount)
         if (handling.field) {
           form.setError(handling.field, {
             type: "custom",

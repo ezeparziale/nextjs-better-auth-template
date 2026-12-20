@@ -14,6 +14,7 @@ export type DeleteAccountErrorHandling = {
  */
 export function handleDeleteAccountError(
   error: DeleteAccountError,
+  hasPasswordAccount: boolean,
 ): DeleteAccountErrorHandling {
   switch (error.code) {
     case "INVALID_PASSWORD":
@@ -23,8 +24,9 @@ export function handleDeleteAccountError(
       }
     case "SESSION_EXPIRED":
       return {
-        message:
-          "Your session is no longer fresh. Sign in again or enter your password to continue.",
+        message: hasPasswordAccount
+          ? "Your session is no longer fresh. Sign in again or enter your password to continue."
+          : "Your session is no longer fresh. Sign in again to continue.",
       }
     case "CREDENTIAL_ACCOUNT_NOT_FOUND":
       return {
