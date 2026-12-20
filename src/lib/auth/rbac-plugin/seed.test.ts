@@ -186,7 +186,9 @@ describe("seedRBACData", () => {
     const originalFindOne = fake.adapter.findOne.bind(fake.adapter)
     let permissionLookups = 0
 
-    fake.adapter.findOne = (async (args: any) => {
+    fake.adapter.findOne = (async (
+      args: Parameters<typeof fake.adapter.findOne>[0],
+    ) => {
       if (args.model === "permission") {
         permissionLookups += 1
         // 1: seedPermissions existence check
