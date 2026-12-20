@@ -39,7 +39,10 @@ export default async function AccountPage() {
         hasPasswordAccount={hasPasswordAccount}
       />
       <PasskeyManagement passKeys={passKeys} hasPasswordAccount={hasPasswordAccount} />
-      <DeleteAccountForm userEmail={session.user.email} />
+      <DeleteAccountForm
+        userEmail={session.user.email}
+        hasPasswordAccount={hasPasswordAccount}
+      />
     </PageShell>
   )
 }

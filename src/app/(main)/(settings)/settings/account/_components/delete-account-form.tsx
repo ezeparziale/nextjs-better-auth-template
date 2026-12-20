@@ -35,11 +35,19 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
+import { handleDeleteAccountError } from "./delete-account-form-error"
 
 const CONFIRMATION_TEXT = "delete my personal account"
 
-export function DeleteAccountForm({ userEmail }: { userEmail: string }) {
+export function DeleteAccountForm({
+  userEmail,
+  hasPasswordAccount,
+}: {
+  userEmail: string
+  hasPasswordAccount: boolean
+}) {
   const router = useRouter()
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
@@ -47,6 +55,7 @@ export function DeleteAccountForm({ userEmail }: { userEmail: string }) {
   const formSchema = z.object({
     email: z.email(),
     confirmation: z.string(),
+    password: z.string(),
   })
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -54,6 +63,7 @@ export function DeleteAccountForm({ userEmail }: { userEmail: string }) {
     defaultValues: {
       email: "",
       confirmation: "",
+      password: "",
     },
   })
 
@@ -66,10 +76,18 @@ export function DeleteAccountForm({ userEmail }: { userEmail: string }) {
   async function handleDeleteAccount() {
     setIsLoading(true)
     try {
-      const res = await authClient.deleteUser()
+      const password = hasPasswordAccount ? form.getValues("password") : undefined
+      const res = await authClient.deleteUser(password ? { password } : undefined)
 
       if (res.error) {
-        toast.error("Failed to delete account")
+        const handling = handleDeleteAccountError(res.error)
+        if (handling.field) {
+          form.setError(handling.field, {
+            type: "custom",
+            message: handling.message,
+          })
+        }
+        toast.error(handling.message)
         return
       }
       toast.success("Account deleted successfully")
@@ -152,6 +170,21 @@ export function DeleteAccountForm({ userEmail }: { userEmail: string }) {
                     </FormItem>
                   )}
                 />
+                {hasPasswordAccount && (
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Confirm with your password</FormLabel>
+                        <FormControl>
+                          <PasswordInput autoComplete="current-password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
               </div>
               <DialogFooter>
                 <DialogClose asChild>
