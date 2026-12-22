@@ -47,7 +47,7 @@ export function UpdatePasswordForm() {
         revokeOtherSessions: true,
       })
       if (error) {
-        if (error.code == "INVALID_PASSWORD") {
+        if (error.code === "INVALID_PASSWORD") {
           form.setError("currentPassword", {
             type: "custom",
             message: error.message,
