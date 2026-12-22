@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
-import { Session } from "better-auth"
 import { toast } from "sonner"
 import { authClient } from "@/lib/auth/auth-client"
 import {
@@ -27,10 +26,11 @@ import {
 } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 import { SessionCard } from "./session-card"
+import type { SessionListItem } from "./session-types"
 
 interface SessionsListProps {
   currentSessionToken: string
-  sessions: Session[]
+  sessions: SessionListItem[]
 }
 
 export function SessionsList({ currentSessionToken, sessions }: SessionsListProps) {
@@ -39,12 +39,12 @@ export function SessionsList({ currentSessionToken, sessions }: SessionsListProp
   const [isPending, startTransition] = useTransition()
 
   const [currentSession, otherSessions] = sessions.reduce<
-    [Session | undefined, Session[]]
+    [SessionListItem | undefined, SessionListItem[]]
   >(
-    ([current, others], session) =>
-      session.token === currentSessionToken
-        ? [session, others]
-        : [current, [...others, session]],
+    ([current, others], item) =>
+      item.session.token === currentSessionToken
+        ? [item, others]
+        : [current, [...others, item]],
     [undefined, []],
   )
 
@@ -84,7 +84,13 @@ export function SessionsList({ currentSessionToken, sessions }: SessionsListProp
         </CardHeader>
         <CardContent>
           {currentSession ? (
-            <SessionCard session={currentSession} isCurrent />
+            <SessionCard
+              session={currentSession.session}
+              deviceType={currentSession.deviceType}
+              deviceDescription={currentSession.deviceDescription}
+              locationSlot={currentSession.locationSlot}
+              isCurrent
+            />
           ) : (
             <p className="text-muted-foreground text-sm">No active session found.</p>
           )}
@@ -148,12 +154,15 @@ export function SessionsList({ currentSessionToken, sessions }: SessionsListProp
           {otherSessions.length === 0 ? (
             <p className="text-muted-foreground text-sm">No other active sessions.</p>
           ) : (
-            otherSessions.map((session) => (
+            otherSessions.map((item) => (
               <SessionCard
-                key={session.token}
-                session={session}
+                key={item.session.token}
+                session={item.session}
+                deviceType={item.deviceType}
+                deviceDescription={item.deviceDescription}
+                locationSlot={item.locationSlot}
                 onRevoke={handleRevokeSession}
-                isRevoking={revokingToken === session.token}
+                isRevoking={revokingToken === item.session.token}
               />
             ))
           )}

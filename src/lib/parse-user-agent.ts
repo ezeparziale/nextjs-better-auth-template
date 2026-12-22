@@ -1,9 +1,8 @@
-"use server"
-
+import "server-only"
 import { UAParser } from "ua-parser-js"
 import { getApproximateLocation } from "./geoip"
 
-interface ParsedUserAgent {
+export interface UserAgentInfo {
   browser: string
   browserVersion: string
   os: string
@@ -11,15 +10,15 @@ interface ParsedUserAgent {
   deviceType: string
   deviceModel: string | undefined
   deviceDescription: string
+}
+
+export interface ParsedUserAgent extends UserAgentInfo {
   location: string
   ipAddress: string
 }
 
-export async function parseUserAgent(session: {
-  ipAddress?: string | null
-  userAgent?: string | null
-}): Promise<ParsedUserAgent> {
-  const parser = new UAParser(session.userAgent || "")
+export function parseUserAgentInfo(userAgent?: string | null): UserAgentInfo {
+  const parser = new UAParser(userAgent || "")
   const result = parser.getResult()
 
   const browser = result.browser.name || "Unknown Browser"
@@ -34,8 +33,6 @@ export async function parseUserAgent(session: {
     deviceModel ? ` (${deviceModel})` : ""
   }`
 
-  const location = await getApproximateLocation(session.ipAddress)
-
   return {
     browser,
     browserVersion,
@@ -44,6 +41,18 @@ export async function parseUserAgent(session: {
     deviceType,
     deviceModel,
     deviceDescription,
+  }
+}
+
+export async function parseUserAgent(session: {
+  ipAddress?: string | null
+  userAgent?: string | null
+}): Promise<ParsedUserAgent> {
+  const info = parseUserAgentInfo(session.userAgent)
+  const location = await getApproximateLocation(session.ipAddress)
+
+  return {
+    ...info,
     location,
     ipAddress: session.ipAddress || "Unknown",
   }

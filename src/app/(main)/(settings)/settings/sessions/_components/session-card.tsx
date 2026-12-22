@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Session } from "better-auth"
 import { formatDistanceToNow, formatDistanceToNowStrict, isPast } from "date-fns"
 import {
@@ -10,7 +10,6 @@ import {
   TabletIcon,
   TrashIcon,
 } from "lucide-react"
-import { parseUserAgent } from "@/lib/parse-user-agent"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,6 +34,9 @@ import { Spinner } from "@/components/ui/spinner"
 
 interface SessionCardProps {
   session: Session
+  deviceType: string
+  deviceDescription: string
+  locationSlot?: React.ReactNode
   onRevoke?: (token: string) => void
   isCurrent?: boolean
   isRevoking?: boolean
@@ -51,7 +53,7 @@ function getDeviceIcon(deviceType?: string) {
   }
 }
 
-function maskIP(ip?: string) {
+function maskIP(ip?: string | null) {
   if (!ip) return null
   if (ip.includes(".")) {
     const parts = ip.split(".")
@@ -66,27 +68,14 @@ function maskIP(ip?: string) {
 
 export function SessionCard({
   session,
+  deviceType,
+  deviceDescription,
+  locationSlot,
   onRevoke,
   isCurrent = false,
   isRevoking = false,
 }: SessionCardProps) {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false)
-
-  const [userAgentDetails, setUserAgentDetails] = useState<{
-    deviceType: string
-    deviceDescription: string
-    location: string
-  } | null>(null)
-
-  useEffect(() => {
-    parseUserAgent(session).then((details) => {
-      setUserAgentDetails(details)
-    })
-  }, [session])
-
-  const deviceType = userAgentDetails?.deviceType
-  const deviceDescription = userAgentDetails?.deviceDescription || "Loading..."
-  const location = userAgentDetails?.location || ""
 
   const signedInAt = new Date(session.createdAt)
   const formattedDate = formatDistanceToNow(signedInAt, { addSuffix: true })
@@ -100,6 +89,8 @@ export function SessionCard({
     onRevoke?.(session.token)
     setShowConfirmDialog(false)
   }
+
+  const maskedIp = maskIP(session.ipAddress)
 
   return (
     <>
@@ -170,10 +161,10 @@ export function SessionCard({
               <div className="flex items-center gap-2">
                 <GlobeIcon className="size-3.5" />
                 <span>
-                  {session.ipAddress ? (
+                  {maskedIp ? (
                     <>
-                      {maskIP(session.ipAddress)}
-                      {location && ` (${location})`}
+                      {maskedIp}
+                      {locationSlot ? <> ({locationSlot})</> : null}
                     </>
                   ) : (
                     "IP not available"
