@@ -1,9 +1,9 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { NavItem } from "@/types/types"
 import { cn } from "@/lib/utils"
+import { HoverPrefetchLink } from "@/components/hover-prefetch-link"
 
 interface SidebarNavProps {
   items: NavItem[]
@@ -20,7 +20,7 @@ export function SidebarNav({ items }: SidebarNavProps) {
           (item.href !== "/settings" && pathname.startsWith(item.href))
 
         return (
-          <Link
+          <HoverPrefetchLink
             key={item.href}
             href={item.href}
             className={cn(
@@ -31,7 +31,7 @@ export function SidebarNav({ items }: SidebarNavProps) {
             )}
           >
             {item.name}
-          </Link>
+          </HoverPrefetchLink>
         )
       })}
     </nav>
