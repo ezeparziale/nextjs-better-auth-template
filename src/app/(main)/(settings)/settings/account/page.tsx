@@ -15,8 +15,11 @@ export const metadata: Metadata = ACCOUNT_PAGE.metadata
 export default async function AccountPage() {
   const session = await requireSession(ACCOUNT_PAGE.callbackUrl)
 
-  const passKeys = await auth.api.listPasskeys({ headers: await headers() })
-  const accounts = await auth.api.listUserAccounts({ headers: await headers() })
+  const requestHeaders = await headers()
+  const [passKeys, accounts] = await Promise.all([
+    auth.api.listPasskeys({ headers: requestHeaders }),
+    auth.api.listUserAccounts({ headers: requestHeaders }),
+  ])
   const hasPasswordAccount = accounts.some(
     (account) => account.providerId === "credential",
   )
