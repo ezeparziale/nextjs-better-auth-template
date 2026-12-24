@@ -1,23 +1,11 @@
 "use client"
 
-import { useRouter } from "next/navigation"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Controller, useForm } from "react-hook-form"
-import { toast } from "sonner"
+import { Controller } from "react-hook-form"
 import * as z from "zod"
-import { authClient } from "@/lib/auth/auth-client"
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Spinner } from "@/components/ui/spinner"
+import { SettingsCardForm } from "../../_components/settings-card-form"
+import { useSettingsForm } from "../../_components/use-settings-form"
 
 const schema = z.object({
   websiteUrl: z.url({ message: "Invalid URL" }).optional().or(z.literal("")),
@@ -25,8 +13,6 @@ const schema = z.object({
   githubUrl: z.url({ message: "Invalid URL" }).optional().or(z.literal("")),
   xUrl: z.url({ message: "Invalid URL" }).optional().or(z.literal("")),
 })
-
-type FormData = z.infer<typeof schema>
 
 export default function SocialLinksForm({
   websiteUrl,
@@ -39,122 +25,90 @@ export default function SocialLinksForm({
   githubUrl: string | null | undefined
   xUrl: string | null | undefined
 }) {
-  const router = useRouter()
-  const form = useForm<FormData>({
-    resolver: zodResolver(schema),
+  const { form, onSubmit, isSubmitting, isDirty } = useSettingsForm({
+    schema,
     values: {
       websiteUrl: websiteUrl ?? "",
       linkedinUrl: linkedinUrl ?? "",
       githubUrl: githubUrl ?? "",
       xUrl: xUrl ?? "",
     },
-    mode: "onChange",
+    successMessage: "Social links updated successfully.",
   })
 
-  const { isSubmitting, isDirty } = form.formState
-
-  async function onSubmit(values: FormData) {
-    try {
-      const result = await authClient.updateUser(values)
-
-      if (result.error) {
-        toast.error(result.error.message)
-      } else {
-        toast.success("Social links updated successfully.")
-        router.refresh()
-        form.reset({ ...values })
-      }
-    } catch {
-      toast.error("Something went wrong")
-    }
-  }
-
   return (
-    <Card className="pb-0">
-      <CardHeader>
-        <CardTitle>Social Links</CardTitle>
-        <CardDescription>Add your social media profiles.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form id="form-profile-social" onSubmit={form.handleSubmit(onSubmit)}>
-          <FieldGroup>
-            <Controller
-              name="websiteUrl"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>Website</FieldLabel>
-                  <Input
-                    {...field}
-                    id={field.name}
-                    placeholder="https://example.com"
-                    disabled={isSubmitting}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
+    <SettingsCardForm
+      id="form-profile-social"
+      title="Social Links"
+      description="Add your social media profiles."
+      onSubmit={form.handleSubmit(onSubmit)}
+      isSubmitting={isSubmitting}
+      isDirty={isDirty}
+    >
+      <Controller
+        name="websiteUrl"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Website</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              placeholder="https://example.com"
+              disabled={isSubmitting}
             />
-            <Controller
-              name="linkedinUrl"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>LinkedIn</FieldLabel>
-                  <Input
-                    {...field}
-                    id={field.name}
-                    placeholder="https://linkedin.com/in/username"
-                    disabled={isSubmitting}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+      <Controller
+        name="linkedinUrl"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>LinkedIn</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              placeholder="https://linkedin.com/in/username"
+              disabled={isSubmitting}
             />
-            <Controller
-              name="githubUrl"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>GitHub</FieldLabel>
-                  <Input
-                    {...field}
-                    id={field.name}
-                    placeholder="https://github.com/username"
-                    disabled={isSubmitting}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+      <Controller
+        name="githubUrl"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>GitHub</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              placeholder="https://github.com/username"
+              disabled={isSubmitting}
             />
-            <Controller
-              name="xUrl"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>X (Twitter)</FieldLabel>
-                  <Input
-                    {...field}
-                    id={field.name}
-                    placeholder="https://x.com/username"
-                    disabled={isSubmitting}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+      <Controller
+        name="xUrl"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>X (Twitter)</FieldLabel>
+            <Input
+              {...field}
+              id={field.name}
+              placeholder="https://x.com/username"
+              disabled={isSubmitting}
             />
-          </FieldGroup>
-        </form>
-      </CardContent>
-      <CardFooter className="bg-sidebar flex items-center justify-end rounded-b-xl border-t py-4!">
-        <Button
-          type="submit"
-          form="form-profile-social"
-          size="sm"
-          disabled={isSubmitting || !isDirty}
-        >
-          {isSubmitting && <Spinner />} Save
-        </Button>
-      </CardFooter>
-    </Card>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+    </SettingsCardForm>
   )
 }
