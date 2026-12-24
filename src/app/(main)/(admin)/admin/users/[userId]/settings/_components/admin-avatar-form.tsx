@@ -7,12 +7,8 @@ import { UploadIcon, XIcon, ZoomInIcon } from "lucide-react"
 import Cropper from "react-easy-crop"
 import { toast } from "sonner"
 import { useSession } from "@/lib/auth/auth-client"
-import {
-  getCroppedImg,
-  resizeImage,
-  validateImageFile,
-  type CropArea,
-} from "@/lib/avatar-utils"
+import { getCroppedImg, resizeImage, type CropArea } from "@/lib/avatar-image"
+import { validateImageFile } from "@/lib/avatar-utils"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
