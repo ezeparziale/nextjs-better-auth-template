@@ -2,6 +2,7 @@
 
 import { Controller } from "react-hook-form"
 import * as z from "zod"
+import type { UserSettings } from "@/data/auth/get-user-settings"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { SettingsCardForm } from "../../_components/settings-card-form"
@@ -14,24 +15,14 @@ const schema = z.object({
   xUrl: z.url({ message: "Invalid URL" }).optional().or(z.literal("")),
 })
 
-export default function SocialLinksForm({
-  websiteUrl,
-  linkedinUrl,
-  githubUrl,
-  xUrl,
-}: {
-  websiteUrl: string | null | undefined
-  linkedinUrl: string | null | undefined
-  githubUrl: string | null | undefined
-  xUrl: string | null | undefined
-}) {
+export default function SocialLinksForm({ user }: { user: UserSettings }) {
   const { form, onSubmit, isSubmitting, isDirty } = useSettingsForm({
     schema,
     values: {
-      websiteUrl: websiteUrl ?? "",
-      linkedinUrl: linkedinUrl ?? "",
-      githubUrl: githubUrl ?? "",
-      xUrl: xUrl ?? "",
+      websiteUrl: user.websiteUrl,
+      linkedinUrl: user.linkedinUrl,
+      githubUrl: user.githubUrl,
+      xUrl: user.xUrl,
     },
     successMessage: "Social links updated successfully.",
   })

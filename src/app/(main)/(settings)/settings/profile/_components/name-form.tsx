@@ -2,6 +2,7 @@
 
 import { Controller } from "react-hook-form"
 import * as z from "zod"
+import type { UserSettings } from "@/data/auth/get-user-settings"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { SettingsCardForm } from "../../_components/settings-card-form"
@@ -18,10 +19,10 @@ const schema = z.object({
     .transform((val) => val.trim()),
 })
 
-export default function NameForm({ name }: { name: string }) {
+export default function NameForm({ user }: { user: UserSettings }) {
   const { form, onSubmit, isSubmitting, isDirty } = useSettingsForm({
     schema,
-    values: { name },
+    values: { name: user.name },
     successMessage: "Name updated successfully.",
     refetchSession: true,
   })

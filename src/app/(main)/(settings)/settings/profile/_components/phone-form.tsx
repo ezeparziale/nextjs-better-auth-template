@@ -2,6 +2,7 @@
 
 import { Controller } from "react-hook-form"
 import * as z from "zod"
+import type { UserSettings } from "@/data/auth/get-user-settings"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { SettingsCardForm } from "../../_components/settings-card-form"
@@ -14,10 +15,10 @@ const schema = z.object({
     .optional(),
 })
 
-export default function PhoneForm({ phone }: { phone: string | null | undefined }) {
+export default function PhoneForm({ user }: { user: UserSettings }) {
   const { form, onSubmit, isSubmitting, isDirty } = useSettingsForm({
     schema,
-    values: { phone: phone ?? "" },
+    values: { phone: user.phone },
     successMessage: "Phone number updated successfully.",
   })
 

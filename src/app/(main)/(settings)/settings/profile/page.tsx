@@ -33,31 +33,17 @@ export default async function ProfilePage(props: { searchParams: SearchParams })
     <PageShell page={PROFILE_PAGE} isSection>
       <ProfileTabs initialTab={tab}>
         <TabsContent value="profile" className="space-y-6">
-          <NameForm name={user.name} />
+          <NameForm user={user} />
           <AvatarForm />
-          <EmailCard
-            email={user.email}
-            isPrimary={true}
-            isVerified={user.emailVerified}
-          />
-          <BioForm bio={user.bio} />
-          <PhoneForm phone={user.phone} />
+          <EmailCard user={user} isPrimary />
+          <BioForm user={user} />
+          <PhoneForm user={user} />
         </TabsContent>
         <TabsContent value="social">
-          <SocialLinksForm
-            websiteUrl={user.websiteUrl}
-            linkedinUrl={user.linkedinUrl}
-            githubUrl={user.githubUrl}
-            xUrl={user.xUrl}
-          />
+          <SocialLinksForm user={user} />
         </TabsContent>
         <TabsContent value="job">
-          <JobDetailsForm
-            jobTitle={user.jobTitle}
-            company={user.company}
-            department={user.department}
-            location={user.location}
-          />
+          <JobDetailsForm user={user} />
         </TabsContent>
       </ProfileTabs>
     </PageShell>

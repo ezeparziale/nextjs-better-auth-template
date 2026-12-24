@@ -2,6 +2,7 @@
 
 import { Controller } from "react-hook-form"
 import * as z from "zod"
+import type { UserSettings } from "@/data/auth/get-user-settings"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 import { SettingsCardForm } from "../../_components/settings-card-form"
@@ -14,10 +15,10 @@ const schema = z.object({
     .optional(),
 })
 
-export default function BioForm({ bio }: { bio: string | null | undefined }) {
+export default function BioForm({ user }: { user: UserSettings }) {
   const { form, onSubmit, isSubmitting, isDirty } = useSettingsForm({
     schema,
-    values: { bio: bio ?? "" },
+    values: { bio: user.bio },
     successMessage: "Bio updated successfully.",
   })
 
