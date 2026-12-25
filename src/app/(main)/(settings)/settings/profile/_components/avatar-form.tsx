@@ -85,6 +85,7 @@ export default function AvatarForm() {
     } catch (error) {
       console.error("Delete error:", error)
       toast.error(error instanceof Error ? error.message : "Failed to remove avatar")
+      throw error
     } finally {
       setIsDeleting(false)
     }
